@@ -1083,26 +1083,31 @@ def discover_dependencies(service: str, source: str) -> list[str]:
 | AI gate metrics | SHOULD | Generate judgment SLO recording rules |
 
 **Prometheus recording rules for judgment SLOs:**
+
+The input series are the ones the Telemetry Addendum names (OPENSRM-TELEMETRY-ADDENDUM-v2 §4.5): a series OpenSRM defines uses the `nthlayer_` prefix and carries `service`. Recording-rule names are implementation-defined (§4.5 N4).
+
 ```yaml
 groups:
   - name: ai_gate_slos
     rules:
-      # Reversal rate
+      # Reversal rate: reversals over decisions
       - record: ai_gate:reversal_rate:ratio
         expr: |
-          sum(rate(ai_gate_reversals_total{service="code-review-bot"}[7d]))
+          sum(rate(nthlayer_reversals_total{service="code-review-bot"}[7d]))
           /
-          sum(rate(ai_gate_decisions_total{service="code-review-bot"}[7d]))
+          sum(rate(nthlayer_decisions_total{service="code-review-bot"}[7d]))
         labels:
           service: code-review-bot
           slo: reversal_rate
-          
-      # High-confidence failure rate
+
+      # High-confidence failure rate (§4.5): high-confidence decisions whose
+      # outcome is incorrect, over the high-confidence decisions whose outcome
+      # is correct or incorrect, excluding escalations
       - record: ai_gate:high_confidence_failure:ratio
         expr: |
-          sum(rate(ai_gate_reversals_total{service="code-review-bot", confidence_bucket="high"}[7d]))
+          sum(rate(nthlayer_high_confidence_failures_total{service="code-review-bot"}[7d]))
           /
-          sum(rate(ai_gate_decisions_total{service="code-review-bot", confidence_bucket="high"}[7d]))
+          sum(rate(nthlayer_outcomes_total{service="code-review-bot", confidence_bucket="high", outcome_value=~"correct|incorrect", decision_value!="escalate"}[7d]))
         labels:
           service: code-review-bot
           slo: high_confidence_failure
