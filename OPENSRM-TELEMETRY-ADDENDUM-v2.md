@@ -78,7 +78,7 @@ All four events are OpenTelemetry log-based events. When emitted inside a trace 
 Each `nthlayer.` event is one log record, carried as follows. The field names are those of the OpenTelemetry Logs Data Model (§12).
 
 - **L1.** The record's `EventName` is the event name: `nthlayer.decision`, `nthlayer.reversal` or `nthlayer.outcome`. A consumer MUST identify the event by `EventName`, and MUST NOT infer it from the attributes present.
-- **L2.** The record has no `Body`. Every attribute in the event's table (§4.1–§4.3), and every provenance attribute of §5, is a record attribute. An emitter MUST NOT set `Body`. A consumer MUST read the event from its attributes only, and MUST ignore a `Body` if one is present.
+- **L2.** The record has no `Body`. Every attribute in the event's table (§4.1–§4.3), and every provenance attribute of §5, is a record attribute. An emitter MUST NOT set `Body`. A consumer MUST read those fields from the record's attributes, never from `Body`, and MUST ignore a `Body` if one is present. The record's own fields (`EventName`, `Timestamp`, and the trace context that parents it to a span) are read as L1, L4 and this section say.
 - **L3.** `SeverityNumber` is 9 (`INFO`). If the emitter sets `SeverityText`, it is `INFO`. Severity carries no meaning for these events, and a consumer MUST NOT filter or classify them by it. The impact of an outcome is `nthlayer.outcome.severity` (§4.3), never the record's severity.
 - **L4.** An emitter MUST set `Timestamp` to the time the event occurred: for `nthlayer.decision` and `nthlayer.outcome`, as T1 defines (§4.3); for `nthlayer.reversal`, when the reversal took effect. It MUST NOT leave `Timestamp` unset. `ObservedTimestamp` is when the pipeline saw the record, not when the event occurred (T2).
 
@@ -356,7 +356,7 @@ An OpenSRM v2 implementation that consumes GenAI-convention telemetry MUST, in a
 - Deduplicate provider spans by trace id and span id, and not use them as sole contract-breach evidence (A3)
 - Record evaluator identity on every grader evaluation and be able to report self-graded samples separately (A4)
 - Compute calibration from authoritative outcomes only (A5)
-- Identify and read `nthlayer.` events by `EventName` and attributes only, never by `Body` or severity (L1–L3, §4.0)
+- Identify `nthlayer.` events by `EventName`, and read their §4.1–§4.3 and §5 fields from attributes, never from `Body` or by severity (L1–L3, §4.0)
 - Measure feedback latency from event `Timestamp`s (T1–T3), and handle grader evaluations with no verdict as §4.4 requires
 - Count per decision, with the outcome in effect, per C1–C6 (§4.6)
 - Partition stability measurement per S1–S4
