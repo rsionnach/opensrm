@@ -28,19 +28,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   carrying no meaning, and `Timestamp` set to the event's own time.
   **Breaking:** a record named only by the deprecated `event.name` attribute,
   with no log record `EventName`, is no longer an `nthlayer.` event.
-  **Breaking (A1-draft.4, opensrm-pq4c):** an empty `EventName` counts as
-  absent; C1 keeps the fullest timed copy of a decision; consumers count only well-formed
-  records (§4.6 W1–W4: every Required attribute present and valid) and report
-  the rest, and leave a decision whose Conditionally required attribute is
-  missing or invalid out of the samples that need it (W4); they MUST report
-  records that carry an `nthlayer.` name in `event.name` with no or a
-  different `EventName`; neither `ObservedTimestamp` nor receipt time stands
-  in for a `Timestamp`, grader evaluations included (an untimed one audits
-  no decision), and an outcome with no
-  event time (L4) is never in effect; an `opensrm.audit` evaluation with an
-  out-of-vocabulary label is excluded like one with no verdict (§4.4); a
-  `gen_ai.evaluation.result` is identified by `EventName` only, with no
-  `event.name` fallback.
+- **A1 well-formed counting** (§4.6 W1–W4, C1, §4.4; A1-draft.4,
+  opensrm-pq4c). **Breaking** for consumers:
+  - An empty `EventName` counts as absent, and the L1 report of records with
+    an `nthlayer.` or `gen_ai.evaluation.result` name in `event.name` and no
+    or a different `EventName` is a MUST. A grader evaluation is identified
+    by `EventName` only.
+  - Only well-formed records are counted (every Required attribute present
+    and valid); the rest are reported. A decision with a missing or invalid
+    Conditionally required attribute leaves the samples that need it (W4).
+  - C1 keeps the fullest timed copy of a decision.
+  - Neither `ObservedTimestamp` nor receipt time stands in for a
+    `Timestamp`, grader evaluations included. An untimed evaluation audits
+    no decision, and an untimed outcome is never in effect (L4).
+  - An `opensrm.audit` evaluation with an absent or out-of-vocabulary label
+    is excluded like one with no verdict (§4.4).
 - **Schema:** `instrumentation.required_traces[].emitted_by`
   (`application` | `provider`), optional and additive.
 
