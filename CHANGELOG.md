@@ -22,12 +22,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **Breaking:** the `nthlayer.decision` event becomes a MUST for instrumented
   `ai-gate` services (core §13 had a MAY), and core §5.5.6 E3 now makes a
   judgment SLO with no decision records *not evaluable*.
-- **A1 log-record carriage** (§4.0 rules L1–L4, opensrm-pdx7). Each
+- **A1 log-record carriage** (§4.0 rules L1–L4, opensrm-pdx7, opensrm-pq4c). Each
   `nthlayer.` event is one OpenTelemetry log record whose `EventName` is the
   event name, with no `Body`, every field an attribute, severity `INFO` (9)
   carrying no meaning, and `Timestamp` set to the event's own time.
   **Breaking:** a record named only by the deprecated `event.name` attribute,
   with no log record `EventName`, is no longer an `nthlayer.` event.
+  **Breaking (A1-draft.4, opensrm-pq4c):** an empty `EventName` counts as
+  absent; C1 keeps the fullest timed copy of a decision; consumers count only well-formed
+  records (§4.6 W1–W4: every Required attribute present and valid) and report
+  the rest, and leave a decision whose Conditionally required attribute is
+  missing or invalid out of the samples that need it (W4); they MUST report
+  records that carry an `nthlayer.` name in `event.name` with no or a
+  different `EventName`; neither `ObservedTimestamp` nor receipt time stands
+  in for a `Timestamp`, grader evaluations included (an untimed one audits
+  no decision), and an outcome with no
+  event time (L4) is never in effect; an `opensrm.audit` evaluation with an
+  out-of-vocabulary label is excluded like one with no verdict (§4.4); a
+  `gen_ai.evaluation.result` is identified by `EventName` only, with no
+  `event.name` fallback.
 - **Schema:** `instrumentation.required_traces[].emitted_by`
   (`application` | `provider`), optional and additive.
 
