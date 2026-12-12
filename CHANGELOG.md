@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **Breaking:** the `nthlayer.decision` event becomes a MUST for instrumented
   `ai-gate` services (core §13 had a MAY), and core §5.5.6 E3 now makes a
   judgment SLO with no decision records *not evaluable*.
+- **A1 log-record carriage** (§4.0 rules L1–L4, opensrm-pdx7). Each
+  `nthlayer.` event is one OpenTelemetry log record whose `EventName` is the
+  event name, with no `Body`, every field an attribute, severity `INFO` (9)
+  carrying no meaning, and `Timestamp` set to the event's own time.
+  **Breaking:** a record named only by the deprecated `event.name` attribute,
+  with no log record `EventName`, is no longer an `nthlayer.` event.
 - **Schema:** `instrumentation.required_traces[].emitted_by`
   (`application` | `provider`), optional and additive.
 

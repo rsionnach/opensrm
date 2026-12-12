@@ -22,7 +22,7 @@ This addendum does five things:
 
 The addendum adds no judgment SLO type and no threshold type. It changes core §5 in two places, both through §9 errata: E3 (§5.5.6) is extended to judgment SLOs, so a service with no decision records is *not evaluable* rather than within objective (erratum 13); and "arrival" in §5.5.5 is defined as the outcome's timestamp (erratum 14). It also pins down an input core §5 left open: calibration is computed from authoritative outcomes only (§3, A5).
 
-**Conformance break.** Core §13 made the `nthlayer.decision.*` attributes a MAY. This addendum makes the `nthlayer.decision` event, with its Required attributes, a MUST for every instrumented `ai-gate` service (§10.2, erratum 6). An `ai-gate` service conformant before it, emitting `gen_ai.evaluation.result` events only, is not conformant after it. An implementation that also reads the old form during a migration MUST still classify it by §3: a `gen_ai.evaluation.result` event is a grader evaluation, never a decision record.
+**Conformance break.** Core §13 made the `nthlayer.decision.*` attributes a MAY. This addendum makes the `nthlayer.decision` event, with its Required attributes, a MUST for every instrumented `ai-gate` service (§10.2, erratum 6). An `ai-gate` service conformant before it, emitting `gen_ai.evaluation.result` events only, is not conformant after it. An implementation that also reads the old form during a migration MUST still classify it by §3: a `gen_ai.evaluation.result` event is a grader evaluation, never a decision record. Revision A1-draft.3 tightens carriage the same way: an emitter that names its events only in the deprecated `event.name` attribute, with no log record `EventName`, emits no `nthlayer.` events under §4.0 L1.
 
 ---
 
@@ -67,13 +67,22 @@ Rules:
 
 ## 4. Decision telemetry vocabulary (normative)
 
-### 4.0 Namespace rule
+### 4.0 Namespace and carriage rules
 
 Three events are application-emitted and carry OpenSRM-defined attributes. On the wire they use the `nthlayer.` prefix. The `gen_ai.`-prefixed forms in `conventions/decision-telemetry/` are the upstream proposal and have identical suffixes; they are not emitted until the upstream conventions accept them, at which point a revision of this addendum specifies the rename. An implementation MUST emit the `nthlayer.` forms and MUST NOT emit the `gen_ai.` forms.
 
 The fourth event, `gen_ai.evaluation.result`, is the upstream event and is emitted as defined upstream, with one OpenSRM attribute added to link it to a decision.
 
 All four events are OpenTelemetry log-based events. When emitted inside a trace they SHOULD be parented to the span that produced the decision (for `nthlayer.decision`) or to the span in which the reversal, outcome or evaluation was determined. When emitted outside a trace they MUST carry the provenance attributes of §5.
+
+Each `nthlayer.` event is one log record, carried as follows. The field names are those of the OpenTelemetry Logs Data Model (§12).
+
+- **L1.** An emitter MUST set the record's `EventName` to the event name: `nthlayer.decision`, `nthlayer.reversal` or `nthlayer.outcome`. A consumer MUST identify the event by `EventName`, and MUST NOT infer it from the attributes present. A consumer MUST NOT treat the deprecated `event.name` attribute (§12) as a fallback, and when both are set `EventName` wins. A record with no `EventName` is not an `nthlayer.` event. A consumer SHOULD report how many records it set aside that carry an `nthlayer.` name in `event.name` but have no `EventName`, so a pipeline that strips the field is visible rather than undercounting decisions.
+- **L2.** The record has no `Body`. Every attribute in the event's table (§4.1–§4.3), and every provenance attribute of §5, is a record attribute. An emitter MUST NOT set `Body`. A consumer MUST read those fields from the record's attributes, never from `Body`, and MUST ignore a `Body` if one is present. The record's own fields are read as L1 says for `EventName`, L4 for `Timestamp`, and the parenting paragraph above for the trace context that parents it to a span.
+- **L3.** An emitter MUST set `SeverityNumber` to 9 (`INFO`). If it sets `SeverityText`, that MUST be `INFO`. Severity carries no meaning for these events, and a consumer MUST NOT filter or classify them by it. The impact of an outcome is `nthlayer.outcome.severity` (§4.3), never the record's severity.
+- **L4.** An emitter MUST set `Timestamp` to the time the event occurred: for `nthlayer.decision` and `nthlayer.outcome`, as T1 defines (§4.3); for `nthlayer.reversal`, when the reversal took effect. It MUST NOT leave `Timestamp` unset. `ObservedTimestamp` is when the pipeline saw the record, not when the event occurred (T2). A consumer that receives a record whose `Timestamp` is unset or 0 MUST NOT put `ObservedTimestamp` in its place, although the Logs Data Model suggests that fallback. Such a record has no event time: it is left out of every measurement that needs one (T1–T3, C3, and window membership), and the consumer MUST report how many records it left out for this reason.
+
+`gen_ai.evaluation.result` is carried as the upstream conventions define it. Where they leave a point open, an emitter SHOULD follow L2 and L3, and SHOULD set `Timestamp` to when the evaluation was made.
 
 Attributes marked *low cardinality* MUST NOT carry free text or identifiers.
 
@@ -347,6 +356,9 @@ An OpenSRM v2 implementation that consumes GenAI-convention telemetry MUST, in a
 - Deduplicate provider spans by trace id and span id, and not use them as sole contract-breach evidence (A3)
 - Record evaluator identity on every grader evaluation and be able to report self-graded samples separately (A4)
 - Compute calibration from authoritative outcomes only (A5)
+- Identify `nthlayer.` events by `EventName`, never by `event.name`, and read their §4.1–§4.3 and §5 fields from attributes, never from `Body` (L1, L2, §4.0)
+- Not filter or classify `nthlayer.` events by severity (L3)
+- Never substitute `ObservedTimestamp` for a missing `Timestamp`, and report the records left out for want of one (L4)
 - Measure feedback latency from event `Timestamp`s (T1–T3), and handle grader evaluations with no verdict as §4.4 requires
 - Count per decision, with the outcome in effect, per C1–C6 (§4.6)
 - Partition stability measurement per S1–S4
@@ -367,6 +379,7 @@ An instrumented `ai-gate` service MUST:
 - Emit an `nthlayer.decision` event for every decision, with the Required attributes of §4.1, and the Conditionally required ones where their condition holds
 - Emit `nthlayer.reversal` and `nthlayer.outcome` events where its judgment SLOs or thresholds need them
 - Set event `Timestamp`s per T1
+- Carry each `nthlayer.` event as one log record per L1–L4 (§4.0)
 - Carry provenance per §5
 - Emit the `nthlayer.` forms of §4.0, never the `gen_ai.decision.*`, `gen_ai.reversal.*` or `gen_ai.outcome.*` forms, and never `gen_ai.system` (P4)
 
@@ -380,6 +393,8 @@ An instrumented `ai-gate` service MUST:
 ## 12. References
 
 - OpenTelemetry GenAI semantic conventions, https://github.com/open-telemetry/semantic-conventions-genai — pinned at commit `e57c543b` (2026-09-24), the commit the first provider profile pins; repository head at time of writing `9ffc7e00` (2026-10-21). `gen_ai.evaluation.result` is defined in `docs/gen-ai/gen-ai-events.md`; `gen_ai.provider.name` in `docs/registry/attributes/gen-ai.md`.
+- OpenTelemetry Logs Data Model (`EventName`, `Body`, `SeverityNumber`, `SeverityText`, `Timestamp`, `ObservedTimestamp`), https://opentelemetry.io/docs/specs/otel/logs/data-model/
+- OpenTelemetry semantic conventions, `event.name` attribute (deprecated in favour of the log record's `EventName`), https://opentelemetry.io/docs/specs/semconv/registry/attributes/event/
 - CloudEvents v1.0 Distributed Tracing extension (`traceparent`, `tracestate`), https://github.com/cloudevents/spec/blob/main/cloudevents/extensions/distributed-tracing.md
 - W3C Trace Context, https://www.w3.org/TR/trace-context/
 - `OPENSRM-CORE-v2.md`, `conventions/decision-telemetry/README.md`, `spec/v2/schema.json` and the provider profiles of §7.2 in this repository
@@ -390,3 +405,4 @@ An instrumented `ai-gate` service MUST:
 |---|---|---|
 | A1-draft | 2026-10-21 | Initial draft: admissibility classes; consolidated decision telemetry vocabulary; provenance rules; provider-neutral span binding; Claude Platform profile; `emitted_by` schema field; errata to core §2.4, §5.3, §8, §11, §13, §16.1 and to five companion documents. |
 | A1-draft.2 | 2026-10-31 | Review revision (findings F1–F6). Claude Platform binding split into `profiles/claude-platform.md`, with profile requirements and a registry in §7. Metric-name rules N1–N5 and mapping table, `nthlayer_` prefix (§4.5). Calibration computed from authoritative outcomes only (A5). A2's not-evaluable rule moved into core §5.5.6 E3 (erratum 13). Feedback latency measured on event `Timestamp`s (T1–T3, erratum 14). Grader evaluations with no verdict defined (§4.4). Conformance break called out; §10 split into implementation and application duties. Counting rules C1–C6 (§4.6): per-decision counts, latest outcome in effect, escalation resolved by an outcome (erratum 19). HCF rate excludes unresolved and `indeterminate` decisions. Provider-span verification can be inconclusive (§8). |
+| A1-draft.3 | 2026-12-12 | Log-record carriage of the `nthlayer.` events, rules L1–L4 (§4.0): `EventName` is the event name, no `Body`, every field an attribute, severity `INFO` (9) with no meaning, `Timestamp` the event's own time. A record named only by the deprecated `event.name` attribute is not an `nthlayer.` event (conformance break, Summary). Added to §10.1 and §10.2. |
