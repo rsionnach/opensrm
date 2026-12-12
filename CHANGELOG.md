@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `nthlayer.` event is one OpenTelemetry log record whose `EventName` is the
   event name, with no `Body`, every field an attribute, severity `INFO` (9)
   carrying no meaning, and `Timestamp` set to the event's own time.
+  **Breaking:** a record named only by the deprecated `event.name` attribute,
+  with no log record `EventName`, is no longer an `nthlayer.` event.
 - **Schema:** `instrumentation.required_traces[].emitted_by`
   (`application` | `provider`), optional and additive.
 
