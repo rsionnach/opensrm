@@ -30,9 +30,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with no log record `EventName`, is no longer an `nthlayer.` event.
   **Breaking (A1-draft.4, opensrm-pq4c):** consumers count only well-formed
   records (§4.6 W1–W4: every Required attribute present and valid) and report
-  the rest; they MUST report records that carry an `nthlayer.` name in
-  `event.name` with no or a different `EventName`; an outcome with no event
-  time (L4) is never in effect.
+  the rest, and leave a decision whose Conditionally required attribute is
+  missing or invalid out of the samples that need it (W4); they MUST report
+  records that carry an `nthlayer.` name in `event.name` with no or a
+  different `EventName`; neither `ObservedTimestamp` nor receipt time stands
+  in for a `Timestamp`, grader evaluations included, and an outcome with no
+  event time (L4) is never in effect; an `opensrm.audit` evaluation with an
+  out-of-vocabulary label is excluded like one with no verdict (§4.4).
 - **Schema:** `instrumentation.required_traces[].emitted_by`
   (`application` | `provider`), optional and additive.
 
