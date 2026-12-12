@@ -28,7 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   carrying no meaning, and `Timestamp` set to the event's own time.
   **Breaking:** a record named only by the deprecated `event.name` attribute,
   with no log record `EventName`, is no longer an `nthlayer.` event.
-  **Breaking (A1-draft.4, opensrm-pq4c):** consumers count only well-formed
+  **Breaking (A1-draft.4, opensrm-pq4c):** an empty `EventName` counts as
+  absent; C1 keeps the fullest timed copy of a decision; consumers count only well-formed
   records (§4.6 W1–W4: every Required attribute present and valid) and report
   the rest, and leave a decision whose Conditionally required attribute is
   missing or invalid out of the samples that need it (W4); they MUST report
