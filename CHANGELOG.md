@@ -34,7 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   missing or invalid out of the samples that need it (W4); they MUST report
   records that carry an `nthlayer.` name in `event.name` with no or a
   different `EventName`; neither `ObservedTimestamp` nor receipt time stands
-  in for a `Timestamp`, grader evaluations included, and an outcome with no
+  in for a `Timestamp`, grader evaluations included (an untimed one audits
+  no decision), and an outcome with no
   event time (L4) is never in effect; an `opensrm.audit` evaluation with an
   out-of-vocabulary label is excluded like one with no verdict (§4.4); a
   `gen_ai.evaluation.result` is identified by `EventName` only, with no
