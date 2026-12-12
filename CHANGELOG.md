@@ -36,7 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   different `EventName`; neither `ObservedTimestamp` nor receipt time stands
   in for a `Timestamp`, grader evaluations included, and an outcome with no
   event time (L4) is never in effect; an `opensrm.audit` evaluation with an
-  out-of-vocabulary label is excluded like one with no verdict (§4.4).
+  out-of-vocabulary label is excluded like one with no verdict (§4.4); a
+  `gen_ai.evaluation.result` is identified by `EventName` only, with no
+  `event.name` fallback.
 - **Schema:** `instrumentation.required_traces[].emitted_by`
   (`application` | `provider`), optional and additive.
 
