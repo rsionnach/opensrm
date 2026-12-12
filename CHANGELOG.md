@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   carrying no meaning, and `Timestamp` set to the event's own time.
   **Breaking:** a record named only by the deprecated `event.name` attribute,
   with no log record `EventName`, is no longer an `nthlayer.` event.
+  Consumers MUST report records set aside for a missing, empty or
+  mismatched `EventName` or a missing Required attribute, and an outcome with
+  no `Timestamp` is never in effect (A1-draft.4, opensrm-pq4c).
 - **Schema:** `instrumentation.required_traces[].emitted_by`
   (`application` | `provider`), optional and additive.
 
