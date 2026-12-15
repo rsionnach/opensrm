@@ -1,0 +1,11 @@
+# An OpenSLO SLO outside a slos/ directory is not skipped: validate.sh
+# checks it against this schema, which rejects it. Pins the skip's path
+# condition (opensrm-b0uy).
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: misplaced-availability
+spec:
+  service: payment-service
+  objectives:
+    - target: 0.999
