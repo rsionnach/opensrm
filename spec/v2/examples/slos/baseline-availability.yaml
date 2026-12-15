@@ -1,0 +1,35 @@
+# OpenSLO v1 SLO, $ref'd by service-manifest-template.yaml (`spec.slo`), so
+# every service extending the payment-services-base template inherits it;
+# template-extension.yaml's payment-service is the one that does.
+# An OpenSLO document, not an OpenSRM one: validate.sh skips it.
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: baseline-availability
+  displayName: Baseline availability
+spec:
+  service: payment-service
+  description: "The floor every payment service promises: requests that do not fail with a server error"
+  indicator:
+    metadata:
+      name: baseline-good-requests
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: sum(rate(http_requests_total{service="payment-service",status!~"5.."}[5m]))
+        total:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: sum(rate(http_requests_total{service="payment-service"}[5m]))
+  timeWindow:
+    - duration: 30d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: "99.9% of requests succeed"
+      target: 0.999

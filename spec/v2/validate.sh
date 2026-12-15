@@ -2,7 +2,9 @@
 # Validate OpenSRM v2 example manifests against spec/v2/schema.json.
 #
 # Asserts two things:
-#   1. every file under examples/ VALIDATES (positive fixtures);
+#   1. every file under examples/ VALIDATES (positive fixtures), except the
+#      OpenSLO documents a manifest $refs (apiVersion openslo/...): they are
+#      OpenSLO's format, not this schema's, and are listed as skipped;
 #   2. every file under tests/invalid/ is REJECTED (negative fixtures) —
 #      proving the schema actually catches errors rather than rubber-stamping.
 #
@@ -23,7 +25,9 @@ fail=0
 
 echo "== positive fixtures (must validate) =="
 while IFS= read -r f; do
-  if "${cjs[@]}" --schemafile "$schema" "$f" >/dev/null 2>&1; then
+  if grep -qE '^apiVersion:[[:space:]]*"?openslo/' "$f"; then
+    echo "  skip    ${f#"$here/"} (OpenSLO document)"
+  elif "${cjs[@]}" --schemafile "$schema" "$f" >/dev/null 2>&1; then
     echo "  ok      ${f#"$here/"}"
   else
     echo "  FAIL    ${f#"$here/"} (should have validated)"
