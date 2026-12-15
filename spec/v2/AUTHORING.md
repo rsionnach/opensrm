@@ -310,6 +310,12 @@ in its own file is independently useful to any tool that understands
 OpenSLO but has never heard of OpenSRM, and it keeps the manifest
 readable as a summary rather than a wall of objectives.
 
+**A `$ref` is a relative path, resolved from the manifest's own
+directory.** It may climb with `../`, but must stay inside the set of
+files the tool is given to load (its load root, by default the
+manifest's directory); absolute paths and URIs are not portable and are
+refused. The same rule covers `$ref` in `judgment_slo`.
+
 **These are not validated here.** `spec/v2/schema.json` deliberately
 checks only that each item is either a `$ref` or an object with
 `kind: SLO` — the body is an OpenSLO document and belongs to the OpenSLO
