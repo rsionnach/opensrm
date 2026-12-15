@@ -52,11 +52,15 @@ spec/v2/
 ├── AUTHORING.md                # how to WRITE a manifest (start here)
 ├── schema.json                 # the validator
 ├── validate.sh                 # asserts examples validate + invalid fixtures fail
-├── examples/                   # valid fixtures — every file here must validate
+├── examples/                   # valid fixtures — every file here must validate,
+│   │                           #   except the OpenSLO documents in slos/ (skipped)
+│   ├── slos/*.yaml             # OpenSLO SLOs that service-manifest-full and
+│   │                           #   service-manifest-template $ref
 │   ├── judgment-slos/01..08-*.yaml   # one JudgmentSLO per standard type
 │   ├── services/{api,worker,stream,ai-gate}.yaml  # one per service archetype
 │   ├── services/{batch,database}.yaml # the two types with no archetype
 │   ├── services/ai-gate-without-judgment-slos.yaml # the rule's permissive side
+│   ├── services/slos/*.yaml    # OpenSLO SLOs that services/api.yaml $refs
 │   ├── migration/api-full-v2.yaml    # the repo-root v1 manifest, migrated
 │   ├── minimal.yaml            # smallest manifest the schema accepts
 │   ├── service-manifest-full.yaml
@@ -65,6 +69,7 @@ spec/v2/
 │   ├── template-extension.yaml # a manifest extending that template
 │   └── x-service-type.yaml     # an implementation-specific `x-` service type
 └── tests/invalid/              # negative fixtures that MUST be rejected
+    └── slos/                   # ones the OpenSLO skip must not let through
 ```
 
 ## Validate
