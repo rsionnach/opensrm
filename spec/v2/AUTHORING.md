@@ -337,7 +337,8 @@ This block is only permitted on a service whose `spec.service.type` is
 
 Every judgment SLO you list here belongs to **this** service (CORE §5.1).
 An inline item may leave out `service`, as above, and gets the manifest's;
-if you do write `service`, it must be this manifest's `service.name`. A
+if you do write `service`, it must be this manifest's `service.name`, the
+same string exactly (not a `component:` entity reference, and never empty). A
 `$ref`'d file is a standalone `kind: JudgmentSLO` document, which must name
 its service, and that name must be this one too: you cannot list another
 service's judgment SLOs in your manifest. Write an inline item as the

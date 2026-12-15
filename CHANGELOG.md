@@ -54,9 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to the manifest's `spec.service.name`, after template expansion, so a
   template can carry judgment SLOs for every service that extends it. A
   standalone document still requires `spec.service`; the schema now says so
-  (negative fixture n94). **Breaking:** an implementation MUST reject a
-  manifest whose inline item or `$ref`'d document names another service, which
-  the schema cannot check. The examples follow: `02-high-confidence-failure`
+  (negative fixture n94), and `service` is never empty (n95, n96).
+  **Breaking:** an implementation MUST reject a manifest whose inline item or
+  `$ref`'d document names another service, compared as exact strings with
+  `spec.service.name`, which the schema cannot check. The examples follow: `02-high-confidence-failure`
   and `03-audit-sampling` name the manifests that reference them
   (`payment-service`, `refund-approver`), and the judgment SLO template and
   negative fixtures n13, n17 and n19 use inline items with no `service`.

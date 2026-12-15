@@ -1,0 +1,30 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# An inline judgment_slo item with `service: ""`. An item may OMIT
+# `service` and belong to the manifest's service (CORE §5.1), but an empty
+# value is not an omitted one: were it accepted, an implementation that
+# defaults on a falsy value would bind it to the manifest and one that
+# compares strings would reject it. The manifest is the required part of
+# examples/services/ai-gate.yaml.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: refund-approver
+  namespace: default
+  labels:
+    domain: commerce
+    tier: critical
+spec:
+  owner:
+    group: "group:default/trust-and-safety"
+  service:
+    name: refund-approver
+    type: ai-gate
+  judgment_slo:
+    - service: ""
+      judgment_type: reversal_rate
+      measurement:
+        window: 7d
+        source: lineage
+      target:
+        maximum_reversal_rate: 0.05

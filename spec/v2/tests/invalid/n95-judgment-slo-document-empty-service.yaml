@@ -1,0 +1,19 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A standalone JudgmentSLO document whose `service` is empty. A standalone
+# document must name its service (CORE §5.1), and an empty string names
+# none. This is examples/judgment-slos/01-reversal-rate.yaml with
+# `service: ""`.
+apiVersion: opensrm.nthlayer.io/v2
+kind: JudgmentSLO
+metadata:
+  name: triage-agent-reversal-rate
+  namespace: default
+spec:
+  service: ""
+  judgment_type: reversal_rate
+  measurement:
+    window: 7d
+    source: lineage
+  target:
+    maximum_reversal_rate: 0.05
