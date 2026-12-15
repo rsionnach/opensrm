@@ -28,9 +28,11 @@ echo "== positive fixtures (must validate) =="
 while IFS= read -r f; do
   # Narrow on purpose: an OpenSRM file outside slos/, or one whose first
   # document is OpenSRM, is validated whatever else it contains.
+  # first_doc: the file up to its second `---` (a leading one is allowed).
+  first_doc="$(awk '/^---/ { if (seen) exit; next } { seen = 1; print }' "$f")"
   if [[ "$f" == */slos/*.yaml ]] \
-    && grep -m1 -E '^apiVersion:' "$f" | grep -qE '^apiVersion:[[:space:]]*"?openslo/' \
-    && grep -qE '^kind:[[:space:]]*"?SLO"?[[:space:]]*$' "$f"; then
+    && grep -m1 -E '^apiVersion:' <<<"$first_doc" | grep -qE '^apiVersion:[[:space:]]*"?openslo/' \
+    && grep -qE '^kind:[[:space:]]*"?SLO"?[[:space:]]*$' <<<"$first_doc"; then
     echo "  skip    ${f#"$here/"} (OpenSLO document)"
   elif "${cjs[@]}" --schemafile "$schema" "$f" >/dev/null 2>&1; then
     echo "  ok      ${f#"$here/"}"
