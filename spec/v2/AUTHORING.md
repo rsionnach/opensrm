@@ -324,8 +324,7 @@ This block is only permitted on a service whose `spec.service.type` is
 
 ```yaml
   judgment_slo:
-    - service: refund-approver
-      judgment_type: reversal_rate
+    - judgment_type: reversal_rate
       measurement:
         window: 7d
         source: lineage
@@ -335,6 +334,14 @@ This block is only permitted on a service whose `spec.service.type` is
 ```
 
 → [`examples/services/ai-gate.yaml`](examples/services/ai-gate.yaml)
+
+Every judgment SLO you list here belongs to **this** service (CORE §5.1).
+An inline item may leave out `service`, as above, and gets the manifest's;
+if you do write `service`, it must be this manifest's `service.name`. A
+`$ref`'d file is a standalone `kind: JudgmentSLO` document, which must name
+its service, and that name must be this one too: you cannot list another
+service's judgment SLOs in your manifest. Write an inline item as the
+document's `spec` only, without `apiVersion`, `kind` or `metadata`.
 
 Unlike `slo`, these **are** fully validated: `judgment_type` selects one
 of five branches, each requiring its own `measurement`/`sampling`/
@@ -529,6 +536,12 @@ Resolution happens at load time and produces a fully expanded manifest.
 template — which is a deliberate bound on resolution complexity, not an
 oversight.
 
+A template can carry judgment SLOs for every service that extends it: write
+them inline and leave out `service`, so each belongs to the extending
+manifest's service. A `$ref` to a standalone `kind: JudgmentSLO` document
+binds it to the one service that document names, so only that service's
+manifest could extend the template (CORE §5.1).
+
 Two warnings, because both of these fail late rather than at validation:
 
 - **The one-level rule is not enforced by the schema.** A
@@ -613,7 +626,7 @@ caused by the decision being wrong, it is noise in this metric.
 
 ```yaml
 spec:
-  service: investigation-agent
+  service: payment-service
   judgment_type: high_confidence_failure
   measurement:
     confidence_threshold: 0.9
@@ -650,7 +663,7 @@ comfortable number rather than where the system's behaviour changes.
 
 ```yaml
 spec:
-  service: moderation-agent
+  service: refund-approver
   judgment_type: audit_sampling
   sampling:
     overall_rate: 0.01
@@ -1100,6 +1113,11 @@ over-read:
 - **`$ref` targets are not resolved.** A reference to a file that does
   not exist validates happily, and fails when a loader tries to expand
   it. Validation-time green, load-time red.
+- **Judgment SLO ownership is not checked.** A judgment SLO in your
+  `judgment_slo` block must belong to your service (CORE §5.1), but the
+  schema cannot compare an inline item's `service` with your
+  `service.name`, nor open a `$ref`'d document to read its. Your
+  implementation rejects a mismatch at load time.
 - **Template nesting is not caught.** A `ServiceManifestTemplate` whose
   own `spec` carries `template.extends` validates, despite one-level
   inheritance being the rule ([§4.9](#49-template--shared-defaults)).

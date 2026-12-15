@@ -1,0 +1,19 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A standalone JudgmentSLO document with no `spec.service`. Inside a
+# manifest's judgment_slo block an item may omit `service` and belong to the
+# manifest's service; a standalone document has no manifest around it, so it
+# must name its service (CORE §5.1). This is
+# examples/judgment-slos/01-reversal-rate.yaml without its `service` line.
+apiVersion: opensrm.nthlayer.io/v2
+kind: JudgmentSLO
+metadata:
+  name: triage-agent-reversal-rate
+  namespace: default
+spec:
+  judgment_type: reversal_rate
+  measurement:
+    window: 7d
+    source: lineage
+  target:
+    maximum_reversal_rate: 0.05

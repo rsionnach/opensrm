@@ -232,6 +232,7 @@ A compliant OpenSRM implementation MUST validate manifests at load time. The spe
 - **PromQL syntactic validity.** Where an SLO's indicator references a PromQL query, the query must parse successfully.
 - **Cross-reference resolution.** Services referenced in dependencies must exist in the catalogue; contract references must resolve; template references must resolve; owner references must be valid (against Backstage where integrated, or against the local catalogue otherwise).
 - **JSON Schema conformance.** The manifest as a whole must conform to the OpenSRM JSON Schema (§16).
+- **Judgment SLO ownership.** Every judgment SLO a manifest lists, inline or by `$ref`, must belong to the manifest's service (§5.1).
 
 Invalid manifests MUST fail at validation time rather than producing partial or unsafe outputs.
 
@@ -259,7 +260,14 @@ spec:
   # ... type-specific fields
 ```
 
-Judgment SLO documents can be embedded in a service manifest's `judgment_slo` block or referenced externally.
+A service manifest lists its judgment SLOs in its `judgment_slo` block, each item in one of two forms: the judgment SLO's `spec` written inline, without the document envelope, or a `$ref` to a standalone `kind: JudgmentSLO` document.
+
+**Ownership.** A judgment SLO belongs to exactly one service. A standalone document names it in `spec.service`, which is required there. A judgment SLO listed in a manifest's `judgment_slo` block belongs to that manifest's service, its `spec.service.name` after template expansion (§9):
+
+- An inline item MAY omit `service`, and then belongs to the manifest's service. An inline item that sets `service` MUST name the manifest's service.
+- A `$ref` item's document MUST name the manifest's service in its `spec.service`.
+
+An implementation MUST reject a manifest in which a judgment SLO names a service other than the manifest's. Schema validation cannot check this, because it cannot compare one value with another or follow a `$ref`. Omitting `service` is how a template carries a judgment SLO for every manifest that extends it. A `$ref`'d document names one service, so a template that references one can only be extended by that service's manifest.
 
 ### 5.2 Judgment SLO types
 
@@ -724,6 +732,7 @@ An OpenSRM v2 implementation MUST:
 - Support template resolution (§9)
 - Revalidate the fully resolved manifest after template expansion, so type-conditional rules (§3.1) cannot be bypassed by a template
 - Enforce the same type-conditional rules on standalone `kind: JudgmentSLO` documents when binding them to the service each names, so the rules cannot be bypassed by moving a judgment SLO into a second file
+- Bind every judgment SLO a manifest lists, inline or by `$ref`, to that manifest's service after template expansion, and reject a manifest in which one names another service (§5.1)
 - Where it evaluates judgment thresholds, support all five threshold types (§5.5)
 - Where it evaluates judgment thresholds, evaluate every declared bound of every entry, treating a measured value that strictly exceeds a bound as a breach and a value equal to it as within bounds (§5.5.6 E1)
 - Where it evaluates judgment thresholds, compare Duration bounds after normalising both values to a common unit (§5.5.6 E2)
@@ -802,3 +811,4 @@ The OpenSRM specification does not prescribe specific tooling. Readers looking f
 | 1 | 2026-02 | Initial standalone spec (dev.to article) |
 | 2-draft | 2026-04-19 | Repositioned as composition of CNCF-adjacent standards with narrow original contribution (judgment SLOs, reliability contracts, dependencies-with-expected-guarantees). Classical SLOs now use OpenSLO v1 documents; ownership aligns with Backstage entity refs; contracts reference OpenAPI/AsyncAPI documents; change events use CloudEvents v1.0 envelopes; telemetry uses OTel `gen_ai.*` conventions. Implementation-specific references (particular compilers, libraries, or validators) removed from normative text per the specification/tooling separation principle. |
 | 2-draft (A1 errata) | 2026-10-31 | [Addendum A1](OPENSRM-TELEMETRY-ADDENDUM-v2.md) errata applied: §2.4 and §5.3 name the A1 §4 events; §8 example `schema_ref: nthlayer.decision`; §11.2 and §11.3 superseded by A1; §13 SHOULD/MAY lists updated (the `nthlayer.decision.*` MAY becomes an A1 §10.2 MUST); §16.1 GenAI conventions URL. §5.5.6 E3 extended to judgment SLOs with no decision records; §5.5.5 defines ground-truth arrival as the outcome event's `Timestamp`; §5.2.5 defines the escalation resolution as an `nthlayer.outcome`. |
+| 2-draft (judgment SLO ownership) | 2026-12-15 | §5.1: a manifest's `judgment_slo` items are inline specs or `$ref`s to standalone documents, not embedded documents; a judgment SLO listed in a manifest belongs to the manifest's service, and an inline item's `service` is optional (opensrm-2027). §4.4 and §13 require the check. |

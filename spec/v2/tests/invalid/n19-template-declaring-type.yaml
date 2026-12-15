@@ -14,4 +14,9 @@ spec:
   service:
     type: ai-gate
   judgment_slo:
-    - $ref: "../../examples/judgment-slos/01-reversal-rate.yaml"
+    - judgment_type: reversal_rate
+      measurement:
+        window: 7d
+        source: lineage
+      target:
+        maximum_reversal_rate: 0.05

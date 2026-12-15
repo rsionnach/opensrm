@@ -1,13 +1,15 @@
 # Judgment SLO: audit_sampling — human audit sampling rates + completion target.
 # The backlog bound that used to sit here is a judgment_threshold
 # (type: audit_backlog) since opensrm-l33e; see ../judgment-thresholds/.
+# services/ai-gate.yaml references this document, so it names that
+# manifest's service (CORE §5.1).
 apiVersion: opensrm.nthlayer.io/v2
 kind: JudgmentSLO
 metadata:
-  name: moderation-agent-audit
+  name: refund-approver-audit
   namespace: default
 spec:
-  service: moderation-agent
+  service: refund-approver
   judgment_type: audit_sampling
   sampling:
     overall_rate: 0.01
