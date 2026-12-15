@@ -47,6 +47,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`application` | `provider`), optional and additive.
 
 ### Changed — BREAKING (v2-draft)
+- **A judgment SLO listed in a manifest belongs to that manifest's service**
+  (core §5.1, §4.4, §13; opensrm-2027). Each `judgment_slo` item is an inline
+  spec or a `$ref` to a standalone `kind: JudgmentSLO` document, not an
+  embedded document. An inline item's `service` is now optional and defaults
+  to the manifest's `spec.service.name`, after template expansion, so a
+  template can carry judgment SLOs for every service that extends it. A
+  standalone document still requires `spec.service`; the schema now says so
+  (negative fixture n94), and `service` is never empty (n95, n96).
+  **Breaking:** an implementation MUST reject a manifest whose inline item or
+  `$ref`'d document names another service, compared as exact strings with
+  `spec.service.name`, which the schema cannot check. The examples follow: `02-high-confidence-failure`
+  and `03-audit-sampling` name the manifests that reference them
+  (`payment-service`, `refund-approver`), and the judgment SLO template and
+  negative fixtures n13, n17 and n19 use inline items with no `service`.
 - **A `segments` threshold names the rate it compares** (opensrm-7zpz).
   `metric` is now required: `reversal_rate`, `high_confidence_failure`,
   `outcomes` or `escalation` (the escalation rate), each defined as for the

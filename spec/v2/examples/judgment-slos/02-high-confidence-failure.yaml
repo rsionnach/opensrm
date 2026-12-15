@@ -1,11 +1,13 @@
 # Judgment SLO: high_confidence_failure — confident-but-wrong decisions.
+# service-manifest-full.yaml references this document, so it names that
+# manifest's service (CORE §5.1).
 apiVersion: opensrm.nthlayer.io/v2
 kind: JudgmentSLO
 metadata:
-  name: investigation-agent-hcf
+  name: payment-service-hcf
   namespace: default
 spec:
-  service: investigation-agent
+  service: payment-service
   judgment_type: high_confidence_failure
   measurement:
     confidence_threshold: 0.9

@@ -8,6 +8,10 @@
 #
 # Nothing in the fixture set extends this template: it exists to keep the
 # template-side of the rule exercised, not to be resolved.
+#
+# The item is inline and names no `service`, so it belongs to whichever
+# manifest extends the template (CORE §5.1). A `$ref` to a standalone
+# JudgmentSLO document would bind it to the one service that document names.
 apiVersion: opensrm.nthlayer.io/v2
 kind: ServiceManifestTemplate
 metadata:
@@ -15,4 +19,9 @@ metadata:
   namespace: default
 spec:
   judgment_slo:
-    - $ref: "./judgment-slos/01-reversal-rate.yaml"
+    - judgment_type: reversal_rate
+      measurement:
+        window: 7d
+        source: lineage
+      target:
+        maximum_reversal_rate: 0.05

@@ -71,8 +71,10 @@ spec:
 
     # Confident and wrong is worse than uncertain and wrong: a confident
     # decision skips the human review that would have caught it.
-    - service: refund-approver
-      judgment_type: high_confidence_failure
+    # `service` is optional inline: an item without it belongs to this
+    # manifest's service, and one that sets it must name this service
+    # (CORE §5.1).
+    - judgment_type: high_confidence_failure
       measurement:
         confidence_threshold: 0.9
         window: 30d
@@ -85,7 +87,8 @@ spec:
             agent: refund-approver
             new_autonomy_level: recommend_only
 
-    # External reference — same effect, kept in its own document.
+    # External reference — same effect, kept in its own document, which
+    # must name this manifest's service.
     - $ref: "../judgment-slos/03-audit-sampling.yaml"
 
   # Error magnitudes are bounds, not SLOs (decision 3c): no error budget, no
