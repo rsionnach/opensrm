@@ -14,10 +14,12 @@ Every YAML block in this guide is an excerpt from a real file, linked
 beneath it. Excerpts are trimmed for the point being made — follow the
 link for the complete manifest. Everything under
 [`examples/`](examples/) is checked by [`validate.sh`](validate.sh) on
-every run; the one exception is the **v1** "before" blocks in
-[§7](#7-migrating-from-v1), which are excerpted from the real v1
-manifest at [`examples/api-full.yaml`](../../examples/api-full.yaml) in
-the repo root and are, correctly, not valid under the v2 schema.
+every run, with two exceptions. The **v1** "before" blocks in
+[§7](#7-migrating-from-v1) are excerpted from the real v1 manifest at
+[`examples/api-full.yaml`](../../examples/api-full.yaml) in the repo root
+and are, correctly, not valid under the v2 schema. The OpenSLO documents
+the examples `$ref`, under `slos/` directories, are OpenSLO's format, not
+this schema's: `validate.sh` lists them as `skip` (§4.3).
 
 ## Contents
 
