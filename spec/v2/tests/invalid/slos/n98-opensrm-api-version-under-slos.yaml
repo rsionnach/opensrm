@@ -1,0 +1,8 @@
+# Under slos/ with kind SLO, but an OpenSRM apiVersion: not an OpenSLO
+# document, so validate.sh checks it, and kind SLO is not an OpenSRM kind.
+# Pins the skip's apiVersion condition (opensrm-b0uy).
+apiVersion: opensrm.nthlayer.io/v2
+kind: SLO
+metadata:
+  name: not-openslo
+spec: {}
