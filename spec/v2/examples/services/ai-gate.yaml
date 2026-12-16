@@ -47,6 +47,8 @@ spec:
       kind: SLO
       metadata:
         name: refund-approver-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "2s"
       spec:
         service: refund-approver
         objectives:

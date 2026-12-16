@@ -318,11 +318,35 @@ files the tool is given to load (its load root, by default the
 manifest's directory); absolute paths and URIs are not portable and are
 refused. The same rule covers `$ref` in `judgment_slo`.
 
-**These are not validated here.** `spec/v2/schema.json` deliberately
+**A latency SLO declares its bound in an annotation.** OpenSLO's
+`target` is the share of good requests, not the bound, and
+`displayName` is prose. Write the bound as a
+Duration greater than zero:
+
+```yaml
+    - apiVersion: openslo/v1
+      kind: SLO
+      metadata:
+        name: checkout-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "300ms"
+```
+
+Without it the SLO declares no bound, and a tool that needs one falls
+back to a default of its own and must say which it used. The annotation is also what says the
+SLO measures latency: a tool treats an SLO that carries it as a
+latency SLO, whatever its name. If the SLO has its own good query, that query
+already holds the bound (`le="0.3"`); keep the two the same
+(OPENSRM-CORE-v2.md §4.2.1).
+
+→ [`examples/services/slos/checkout-latency-p99.yaml`](examples/services/slos/checkout-latency-p99.yaml)
+
+**These are barely validated here.** `spec/v2/schema.json` deliberately
 checks only that each item is either a `$ref` or an object with
-`kind: SLO` — the body is an OpenSLO document and belongs to the OpenSLO
-schema. Validate them separately; a green `validate.sh` says nothing
-about whether your objectives are well-formed.
+`kind: SLO`, plus the latency-threshold annotation on an inline item.
+The body is an OpenSLO document and belongs to the OpenSLO schema.
+Validate them separately; a green `validate.sh` says nothing about
+whether your objectives are well-formed.
 
 ### 4.4 `judgment_slo` — decision-quality SLOs
 
@@ -1117,7 +1141,8 @@ over-read:
   `overrides.judgment_threshold` is checked by your implementation, not by
   the schema (tracked as `opensrm-0myj`).
 - **Classical SLO bodies are not validated** — only that each item is a
-  `$ref` or carries `kind: SLO` ([§4.3](#43-slo--classical-slos)).
+  `$ref` or carries `kind: SLO`, plus the latency-threshold annotation
+  on an inline item ([§4.3](#43-slo--classical-slos)).
   Validate them against the OpenSLO schema separately.
 - **`$ref` targets are not resolved.** A reference to a file that does
   not exist validates happily, and fails when a loader tries to expand
@@ -1260,9 +1285,13 @@ v2:
 
 → [`examples/migration/api-full-v2.yaml`](examples/migration/api-full-v2.yaml)
 
+A v1 latency SLO's percentile bounds (`p99: 200ms`) become one
+`opensrm.nthlayer.io/latency-threshold` annotation ([§4.3](#43-slo--classical-slos)). It holds a
+single bound, so take the highest percentile's; the others are lost.
+
 Note what the validator will and will not do for you here: it checks the
-item carries `kind: SLO` and nothing more
-([§4.3](#43-slo--classical-slos)). A malformed objective passes
+item carries `kind: SLO`, plus the latency-threshold annotation on an
+inline item, and nothing more ([§4.3](#43-slo--classical-slos)). A malformed objective passes
 `validate.sh` and fails only against the OpenSLO schema. Run both.
 
 ### 7.4 `contract` becomes `contracts`

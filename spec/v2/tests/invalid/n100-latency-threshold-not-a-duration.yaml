@@ -1,0 +1,29 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A bound written as a bare number of seconds, `"0.3"`, is not a Duration
+# (CORE §4.2.1: the value MUST be a Duration, `^[0-9]+(ms|s|m|h|d|w)$`).
+# Accepted, one implementation would read 0.3 seconds and another 0.3ms.
+# The manifest is examples/minimal.yaml plus one inline latency SLO
+# adapted from examples/services/slos/checkout-latency-p99.yaml (opensrm-8jpp).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: api
+  slo:
+    - apiVersion: openslo/v1
+      kind: SLO
+      metadata:
+        name: checkout-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "0.3"
+      spec:
+        service: checkout-api
+        objectives:
+          - displayName: "99% under 300ms"
+            target: 0.99

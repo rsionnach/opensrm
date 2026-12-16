@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (v2-draft)
+- **`opensrm.nthlayer.io/latency-threshold` annotation** (OPENSRM-CORE-v2.md
+  §4.2.1, opensrm-8jpp). An OpenSLO latency SLO declares its bound as a
+  Duration greater than zero in this annotation, which also declares the SLO
+  a latency SLO. Implementations MUST NOT read the bound from `displayName`
+  or `objectives[].target`. `spec/v2/schema.json` checks the value on inline
+  SLOs (`LatencyThreshold`); negative fixtures n100-n104. The example
+  latency SLOs carry it.
+
 ### Added — BREAKING for `ai-gate` conformance (v2-draft)
 - **Addendum A1: telemetry binding and decision telemetry errata**
   (`OPENSRM-TELEMETRY-ADDENDUM-v2.md`, opensrm-ln7w). One decision-telemetry

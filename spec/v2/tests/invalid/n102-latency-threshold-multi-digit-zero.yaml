@@ -1,0 +1,29 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A zero bound with more than one digit, `"00ms"`, is still zero (CORE
+# §4.2.1). n101 pins `"0ms"`; this pins that LatencyThreshold rejects any
+# all-zero integer, not only the single digit.
+# The manifest is examples/minimal.yaml plus one inline latency SLO
+# adapted from examples/services/slos/checkout-latency-p99.yaml (opensrm-8jpp).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: api
+  slo:
+    - apiVersion: openslo/v1
+      kind: SLO
+      metadata:
+        name: checkout-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "00ms"
+      spec:
+        service: checkout-api
+        objectives:
+          - displayName: "99% under 300ms"
+            target: 0.99
