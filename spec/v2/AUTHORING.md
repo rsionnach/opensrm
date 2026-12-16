@@ -333,8 +333,9 @@ Duration greater than zero:
 ```
 
 Without it the SLO declares no bound, and a tool that needs one falls
-back to a default of its own. Put it only on a latency SLO: a tool
-refuses it on any other. If the SLO has its own good query, that query
+back to a default of its own. The annotation is also what says the
+SLO measures latency: a tool treats an SLO that carries it as a
+latency SLO, whatever its name. If the SLO has its own good query, that query
 already holds the bound (`le="0.3"`); keep the two the same
 (OPENSRM-CORE-v2.md §4.2.1).
 

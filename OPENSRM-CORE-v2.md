@@ -228,7 +228,7 @@ metadata:
 ```
 
 - The value MUST be a Duration (`^[0-9]+(ms|s|m|h|d|w)$`, as everywhere in this spec) and MUST be greater than zero: a zero bound counts no request as good.
-- It applies only to an SLO that measures latency. An implementation MUST refuse it on any other SLO rather than ignore it.
+- The annotation declares that the SLO measures latency. An implementation MUST treat an SLO that carries it as a latency SLO, whatever its name or indicator would otherwise suggest. This spec defines no other test for a latency SLO, so none is needed to apply the annotation.
 - An implementation MUST NOT read the bound from `displayName` or from `objectives[].target`. Without the annotation, the SLO declares no bound; an implementation that needs one MUST say which it used.
 - When the SLO carries its own good query, the bound is also written in that query (for example `le="0.3"`), and the two SHOULD agree. This spec does not require an implementation to compare them.
 
