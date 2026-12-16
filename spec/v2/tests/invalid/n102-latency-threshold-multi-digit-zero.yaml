@@ -3,8 +3,8 @@
 # A zero bound with more than one digit, `"00ms"`, is still zero (CORE
 # §4.2.1). n101 pins `"0ms"`; this pins that LatencyThreshold rejects any
 # all-zero integer, not only the single digit.
-# The manifest is examples/minimal.yaml plus one inline latency SLO from
-# examples/service-manifest-full.yaml (opensrm-8jpp).
+# The manifest is examples/minimal.yaml plus one inline latency SLO
+# adapted from examples/services/slos/checkout-latency-p99.yaml (opensrm-8jpp).
 apiVersion: opensrm.nthlayer.io/v2
 kind: ServiceManifest
 metadata:

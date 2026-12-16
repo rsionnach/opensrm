@@ -212,7 +212,7 @@ slo:
 
 OpenSLO explicitly permits extensions in specific subtrees. OpenSRM extends OpenSLO through:
 
-- `metadata.annotations.opensrm.nthlayer.io/*` for OpenSRM-specific metadata (e.g., contract links, judgment-SLO cross-references)
+- `metadata.annotations.opensrm.nthlayer.io/*` for OpenSRM-specific metadata (e.g., contract links, judgment-SLO cross-references, latency bounds (§4.2.1))
 - Free-form fields inside `indicator.spec.*` subtrees that OpenSLO sanctions
 - Sibling `kind: JudgmentSLO` documents (see §5) for things that don't fit OpenSLO at all
 
@@ -228,7 +228,7 @@ metadata:
 ```
 
 - The value MUST be a Duration (`^[0-9]+(ms|s|m|h|d|w)$`, as everywhere in this spec) and MUST be greater than zero: a zero bound counts no request as good.
-- The annotation declares that the SLO measures latency. An implementation MUST treat an SLO that carries it as a latency SLO, whatever its name or indicator would otherwise suggest. This spec defines no other test for a latency SLO, so none is needed to apply the annotation.
+- The annotation declares that the SLO measures latency. An implementation MUST treat an SLO that carries it as a latency SLO, whatever its name or indicator would otherwise suggest. The annotation alone is sufficient: no other condition need hold.
 - An implementation MUST NOT read the bound from `displayName` or from `objectives[].target`. Without the annotation, the SLO declares no bound; an implementation that needs one MUST say which it used.
 - When the SLO carries its own good query, the bound is also written in that query (for example `le="0.3"`), and the two SHOULD agree. This spec does not require an implementation to compare them.
 

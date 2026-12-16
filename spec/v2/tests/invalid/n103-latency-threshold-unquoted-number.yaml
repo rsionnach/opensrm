@@ -3,8 +3,8 @@
 # An unquoted `300` is a YAML integer, not a string, so it is not a
 # Duration (CORE §4.2.1) and annotations are a string map. Accepted, one
 # implementation would read 300ms and another 300s.
-# The manifest is examples/minimal.yaml plus one inline latency SLO from
-# examples/service-manifest-full.yaml (opensrm-8jpp).
+# The manifest is examples/minimal.yaml plus one inline latency SLO
+# adapted from examples/services/slos/checkout-latency-p99.yaml (opensrm-8jpp).
 apiVersion: opensrm.nthlayer.io/v2
 kind: ServiceManifest
 metadata:

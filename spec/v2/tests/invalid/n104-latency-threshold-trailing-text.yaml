@@ -3,8 +3,8 @@
 # `"1min"` starts like a Duration (`1m`) but is not one: the pattern is
 # anchored at both ends (CORE §4.2.1, `^[0-9]+(ms|s|m|h|d|w)$`). Pins the
 # end anchor of LatencyThreshold; without it "1min" or "300msec" pass.
-# The manifest is examples/minimal.yaml plus one inline latency SLO from
-# examples/service-manifest-full.yaml (opensrm-8jpp).
+# The manifest is examples/minimal.yaml plus one inline latency SLO
+# adapted from examples/services/slos/checkout-latency-p99.yaml (opensrm-8jpp).
 apiVersion: opensrm.nthlayer.io/v2
 kind: ServiceManifest
 metadata:
