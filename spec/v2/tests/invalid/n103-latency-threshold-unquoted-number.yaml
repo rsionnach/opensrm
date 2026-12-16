@@ -1,0 +1,29 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# An unquoted `300` is a YAML integer, not a string, so it is not a
+# Duration (CORE §4.2.1) and annotations are a string map. Accepted, one
+# implementation would read 300ms and another 300s.
+# The manifest is examples/minimal.yaml plus one inline latency SLO from
+# examples/service-manifest-full.yaml (opensrm-8jpp).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: api
+  slo:
+    - apiVersion: openslo/v1
+      kind: SLO
+      metadata:
+        name: checkout-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: 300
+      spec:
+        service: checkout-api
+        objectives:
+          - displayName: "99% under 300ms"
+            target: 0.99
