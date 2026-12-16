@@ -318,11 +318,34 @@ files the tool is given to load (its load root, by default the
 manifest's directory); absolute paths and URIs are not portable and are
 refused. The same rule covers `$ref` in `judgment_slo`.
 
-**These are not validated here.** `spec/v2/schema.json` deliberately
+**A latency SLO declares its bound in an annotation.** OpenSLO's
+`target` is the share of good requests, not the bound, and
+`displayName` is prose. Write the bound as a
+Duration greater than zero:
+
+```yaml
+    - apiVersion: openslo/v1
+      kind: SLO
+      metadata:
+        name: checkout-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "300ms"
+```
+
+Without it the SLO declares no bound, and a tool that needs one falls
+back to a default of its own. Put it only on a latency SLO: a tool
+refuses it on any other. If the SLO has its own good query, that query
+already holds the bound (`le="0.3"`); keep the two the same
+(OPENSRM-CORE-v2.md §4.2.1).
+
+→ [`examples/services/slos/checkout-latency-p99.yaml`](examples/services/slos/checkout-latency-p99.yaml)
+
+**These are barely validated here.** `spec/v2/schema.json` deliberately
 checks only that each item is either a `$ref` or an object with
-`kind: SLO` — the body is an OpenSLO document and belongs to the OpenSLO
-schema. Validate them separately; a green `validate.sh` says nothing
-about whether your objectives are well-formed.
+`kind: SLO`, plus the latency-threshold annotation on an inline item.
+The body is an OpenSLO document and belongs to the OpenSLO schema.
+Validate them separately; a green `validate.sh` says nothing about
+whether your objectives are well-formed.
 
 ### 4.4 `judgment_slo` — decision-quality SLOs
 
@@ -1259,6 +1282,10 @@ v2:
 ```
 
 → [`examples/migration/api-full-v2.yaml`](examples/migration/api-full-v2.yaml)
+
+A v1 latency SLO's percentile bounds (`p99: 200ms`) become one
+`opensrm.nthlayer.io/latency-threshold` annotation (§4.3). It holds a
+single bound, so take the highest percentile's; the others are lost.
 
 Note what the validator will and will not do for you here: it checks the
 item carries `kind: SLO` and nothing more

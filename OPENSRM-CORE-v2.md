@@ -183,6 +183,8 @@ slo:
     kind: SLO
     metadata:
       name: payment-latency-p99
+      annotations:
+        opensrm.nthlayer.io/latency-threshold: "500ms"
     spec:
       service: payment-service
       indicator:
@@ -213,6 +215,24 @@ OpenSLO explicitly permits extensions in specific subtrees. OpenSRM extends Open
 - `metadata.annotations.opensrm.nthlayer.io/*` for OpenSRM-specific metadata (e.g., contract links, judgment-SLO cross-references)
 - Free-form fields inside `indicator.spec.*` subtrees that OpenSLO sanctions
 - Sibling `kind: JudgmentSLO` documents (see §5) for things that don't fit OpenSLO at all
+
+#### 4.2.1 `opensrm.nthlayer.io/latency-threshold`
+
+A latency SLO counts a request as good when it finishes within a bound. OpenSLO has no field for that bound on a ratio SLO: `objectives[].target` is the share of good requests, not the bound, and `displayName` is prose. A latency SLO therefore declares its bound in this annotation:
+
+```yaml
+metadata:
+  name: checkout-latency-p99
+  annotations:
+    opensrm.nthlayer.io/latency-threshold: "300ms"
+```
+
+- The value MUST be a Duration (`^[0-9]+(ms|s|m|h|d|w)$`, as everywhere in this spec) and MUST be greater than zero: a zero bound counts no request as good.
+- It applies only to an SLO that measures latency. An implementation MUST refuse it on any other SLO rather than ignore it.
+- An implementation MUST NOT read the bound from `displayName` or from `objectives[].target`. Without the annotation, the SLO declares no bound; an implementation that needs one MUST say which it used.
+- When the SLO carries its own good query, the bound is also written in that query (for example `le="0.3"`), and the two SHOULD agree. This spec does not require an implementation to compare them.
+
+`spec/v2/schema.json` checks the value on an inline SLO. It does not open a `$ref`'d OpenSLO document, so an implementation MUST check the value when it loads one.
 
 This is the pattern Sumo Logic's slogen has used for log-query fields and multi-burn-rate alerts. OpenSRM follows the same playbook.
 

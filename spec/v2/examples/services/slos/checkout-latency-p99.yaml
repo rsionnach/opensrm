@@ -5,6 +5,9 @@ kind: SLO
 metadata:
   name: checkout-latency-p99
   displayName: Checkout latency p99
+  annotations:
+    # The bound, also written as le="0.3" in the good query (CORE §4.2.1).
+    opensrm.nthlayer.io/latency-threshold: "300ms"
 spec:
   service: checkout-api
   description: "Share of checkout session requests answered within 300ms"

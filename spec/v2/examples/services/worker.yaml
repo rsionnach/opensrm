@@ -66,6 +66,9 @@ spec:
       kind: SLO
       metadata:
         name: reconciliation-processing-time
+        annotations:
+          # The bound, also written as le="900.0" in the good query (CORE §4.2.1).
+          opensrm.nthlayer.io/latency-threshold: "15m"
       spec:
         service: invoice-reconciler
         # Good events are the jobs in the histogram's 900-second bucket:

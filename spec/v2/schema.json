@@ -37,6 +37,11 @@
       "pattern": "^[0-9]+(ms|s|m|h|d|w)$",
       "description": "Duration: an integer followed by ms, s, m, h, d, or w"
     },
+    "LatencyThreshold": {
+      "type": "string",
+      "pattern": "^[0-9]*[1-9][0-9]*(ms|s|m|h|d|w)$",
+      "description": "A Duration greater than zero: the bound a latency SLO counts a request as good within (OPENSRM-CORE-v2.md §4.2.1)"
+    },
     "Throughput": {
       "type": "string",
       "pattern": "^[0-9]+rps$",
@@ -172,7 +177,7 @@
       }
     },
     "SLOItem": {
-      "description": "Either an external $ref to an OpenSLO document, or an inline OpenSLO v1 SLO document (validated against the OpenSLO schema separately, not here).",
+      "description": "Either an external $ref to an OpenSLO document, or an inline OpenSLO v1 SLO document (validated against the OpenSLO schema separately, not here). The one OpenSRM key checked here is the opensrm.nthlayer.io/latency-threshold annotation (OPENSRM-CORE-v2.md §4.2.1).",
       "oneOf": [
         { "$ref": "#/definitions/Ref" },
         {
@@ -180,7 +185,18 @@
           "required": ["apiVersion", "kind"],
           "properties": {
             "apiVersion": { "type": "string" },
-            "kind": { "const": "SLO" }
+            "kind": { "const": "SLO" },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "annotations": {
+                  "type": "object",
+                  "properties": {
+                    "opensrm.nthlayer.io/latency-threshold": { "$ref": "#/definitions/LatencyThreshold" }
+                  }
+                }
+              }
+            }
           }
         }
       ]
