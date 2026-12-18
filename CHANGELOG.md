@@ -127,6 +127,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `judgment_threshold` is inline-only and, like `judgment_slo`, only permitted on
   an `ai-gate` service.
 
+### Fixed (v2-draft)
+- **`examples/slos/payment-latency-p99.yaml` exists** (opensrm-xiy0). The
+  `template.overrides.slo` append in `template-extension.yaml`, also printed
+  in core §9 and AUTHORING §4.8, named a file that did not exist.
+
 ### Changed
 - Standardized `apiVersion` to `opensrm/v1` across spec, schema, and all examples (previously `opensrm.io/v1` in spec and `srm/v1` in schema/examples)
 - Moved `judgment-slo-spec.md` to `spec/v1/judgment-slos.md` as canonical location

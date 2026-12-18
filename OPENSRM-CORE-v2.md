@@ -286,7 +286,7 @@ A service manifest lists its judgment SLOs in its `judgment_slo` block, each ite
 
 - An inline item MAY omit `service`, and then belongs to the manifest's service. An inline item that sets `service` MUST name the manifest's service.
 - A `$ref` item's document MUST name the manifest's service in its `spec.service`.
-- An implementation MUST reject a manifest in which a judgment SLO names a service other than the manifest's.
+- Either form: an implementation MUST reject a manifest in which a judgment SLO names a service other than the manifest's.
 
 A judgment SLO names the manifest's service when its `service` is the same string as the manifest's `spec.service.name`, compared exactly: it is a service name, not an entity reference, and no case folding or trimming applies. An empty `service` does not count as omitted; the schema rejects it. Schema validation cannot check the comparison, because it cannot compare one value with another or follow a `$ref`.
 

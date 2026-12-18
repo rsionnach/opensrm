@@ -1,7 +1,7 @@
 # OpenSLO v1 SLO, appended by template-extension.yaml
 # (`template.overrides.slo`) to the SLOs payment-service inherits from the
-# payment-services-base template. The same SLO is written inline in
-# service-manifest-full.yaml.
+# payment-services-base template. A shorter form of the same SLO (same
+# name, bound and target) is written inline in service-manifest-full.yaml.
 # An OpenSLO document, not an OpenSRM one: validate.sh skips it.
 apiVersion: openslo/v1
 kind: SLO
