@@ -42,8 +42,8 @@ revalidate after expansion (spec §13).
 
 **Out of scope (per spec §4.4):** embedded classical SLOs under `slo` are
 OpenSLO v1 documents and are validated against the OpenSLO schema separately,
-not here — this schema only checks they are a `$ref` or an OpenSLO-shaped
-object.
+not here — this schema only checks they are a `$ref` alone (no other key,
+spec §4.1) or an OpenSLO-shaped object.
 
 ## Layout
 

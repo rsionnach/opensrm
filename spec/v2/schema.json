@@ -81,7 +81,12 @@
       "type": "object",
       "required": ["$ref"],
       "properties": { "$ref": { "type": "string" } },
-      "description": "External reference to another document by path or URI"
+      "additionalProperties": false,
+      "description": "External reference to another document by path or URI. It carries no other key: what it points at is described in the referenced document (OPENSRM-CORE-v2 §4.1, §5.1)."
+    },
+    "NotRef": {
+      "not": { "required": ["$ref"] },
+      "description": "Guard for an inline item: it never carries `$ref`. Without this, a `$ref` beside an inline item's own keys would fail Ref (no other key) and pass as the inline form."
     },
     "ServiceManifest": {
       "type": "object",
@@ -177,35 +182,37 @@
       }
     },
     "SLOItem": {
-      "description": "Either an external $ref to an OpenSLO document, or an inline OpenSLO v1 SLO document (validated against the OpenSLO schema separately, not here). The one OpenSRM key checked here is the opensrm.nthlayer.io/latency-threshold annotation (OPENSRM-CORE-v2.md §4.2.1).",
+      "description": "Either an external $ref alone (no other key) to an OpenSLO document, or an inline OpenSLO v1 SLO document (validated against the OpenSLO schema separately, not here). The one OpenSRM key checked here is the opensrm.nthlayer.io/latency-threshold annotation (OPENSRM-CORE-v2.md §4.2.1).",
       "oneOf": [
         { "$ref": "#/definitions/Ref" },
-        {
+        { "allOf": [{ "$ref": "#/definitions/InlineSLO" }, { "$ref": "#/definitions/NotRef" }] }
+      ]
+    },
+    "InlineSLO": {
+      "description": "An inline OpenSLO v1 SLO document in a manifest's `slo` list. Only its shape and the latency-threshold annotation are checked here.",
+      "type": "object",
+      "required": ["apiVersion", "kind"],
+      "properties": {
+        "apiVersion": { "type": "string" },
+        "kind": { "const": "SLO" },
+        "metadata": {
           "type": "object",
-          "required": ["apiVersion", "kind"],
           "properties": {
-            "apiVersion": { "type": "string" },
-            "kind": { "const": "SLO" },
-            "metadata": {
+            "annotations": {
               "type": "object",
               "properties": {
-                "annotations": {
-                  "type": "object",
-                  "properties": {
-                    "opensrm.nthlayer.io/latency-threshold": { "$ref": "#/definitions/LatencyThreshold" }
-                  }
-                }
+                "opensrm.nthlayer.io/latency-threshold": { "$ref": "#/definitions/LatencyThreshold" }
               }
             }
           }
         }
-      ]
+      }
     },
     "JudgmentSLOItem": {
-      "description": "Either an external $ref to a standalone JudgmentSLO document or an inline judgment-SLO spec (the discriminated union of the five standard types). Either way the judgment SLO belongs to the enclosing manifest's service; an inline `service` may be omitted and, when set, must name it (OPENSRM-CORE-v2 §5.1, which an implementation checks: the schema cannot compare the two).",
+      "description": "Either an external $ref alone (no other key) to a standalone JudgmentSLO document or an inline judgment-SLO spec (the discriminated union of the five standard types). Either way the judgment SLO belongs to the enclosing manifest's service; an inline `service` may be omitted and, when set, must name it (OPENSRM-CORE-v2 §5.1, which an implementation checks: the schema cannot compare the two).",
       "oneOf": [
         { "$ref": "#/definitions/Ref" },
-        { "$ref": "#/definitions/JudgmentSLOSpec" }
+        { "allOf": [{ "$ref": "#/definitions/JudgmentSLOSpec" }, { "$ref": "#/definitions/NotRef" }] }
       ]
     },
     "JudgmentSLODocument": {

@@ -1,0 +1,25 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# An inline slo item whose kind is not SLO. The slo list holds OpenSLO v1
+# kind: SLO documents (CORE §4.1); this is an OpenSLO SLI document. Pins
+# InlineSLO's kind const. The manifest is examples/minimal.yaml plus n101's
+# SLO with a valid bound and kind changed (opensrm-ku6i).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: api
+  slo:
+    - apiVersion: openslo/v1
+      kind: SLI
+      metadata:
+        name: checkout-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "300ms"
+      spec:
+        service: checkout-api

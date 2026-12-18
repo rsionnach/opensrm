@@ -1,0 +1,30 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# One SLO item that is both forms at once: a `$ref` and an inline OpenSLO
+# document. A `$ref` item carries no other key and an inline item carries
+# no `$ref` (CORE §4.1). Pins the NotRef guard: with Ref refusing other
+# keys, this item would otherwise pass as the inline form. The inline part
+# is n101's SLO with a valid bound (opensrm-ku6i).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: api
+  slo:
+    - $ref: "./slos/checkout-latency-p99.yaml"
+      apiVersion: openslo/v1
+      kind: SLO
+      metadata:
+        name: checkout-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "300ms"
+      spec:
+        service: checkout-api
+        objectives:
+          - displayName: "99% under 300ms"
+            target: 0.99
