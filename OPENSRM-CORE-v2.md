@@ -286,8 +286,13 @@ A service manifest lists its judgment SLOs in its `judgment_slo` block, each ite
 
 - An inline item MAY omit `service`, and then belongs to the manifest's service. An inline item that sets `service` MUST name the manifest's service.
 - A `$ref` item's document MUST name the manifest's service in its `spec.service`.
+- Either form: an implementation MUST reject a manifest in which a judgment SLO names a service other than the manifest's.
 
-A judgment SLO names the manifest's service when its `service` is the same string as the manifest's `spec.service.name`, compared exactly: it is a service name, not an entity reference, and no case folding or trimming applies. An empty `service` does not count as omitted; the schema rejects it. An implementation MUST reject a manifest in which a judgment SLO names a service other than the manifest's. A standalone document that an implementation reaches both through a manifest's `$ref` and by resolving the catalogue (§3.1) is one judgment SLO, not two. Schema validation cannot check the comparison, because it cannot compare one value with another or follow a `$ref`. Omitting `service` is how a template carries a judgment SLO for every manifest that extends it. A `$ref`'d document names one service, so a template that references one can only be extended by that service's manifest.
+A judgment SLO names the manifest's service when its `service` is the same string as the manifest's `spec.service.name`, compared exactly: it is a service name, not an entity reference, and no case folding or trimming applies. An empty `service` does not count as omitted; the schema rejects it. Schema validation cannot check the comparison, because it cannot compare one value with another or follow a `$ref`.
+
+A standalone document that an implementation reaches both through a manifest's `$ref` and by resolving the catalogue (§3.1) is one judgment SLO, not two.
+
+Omitting `service` is how a template carries a judgment SLO for every manifest that extends it. A `$ref`'d document names one service, so a template that references one can only be extended by that service's manifest.
 
 ### 5.2 Judgment SLO types
 
@@ -317,7 +322,7 @@ Tracks how often decisions the service expressed high confidence in turn out wro
 
 ```yaml
 spec:
-  service: investigation-agent
+  service: payment-service
   judgment_type: high_confidence_failure
   measurement:
     confidence_threshold: 0.9
@@ -332,7 +337,7 @@ Specifies sampling rates for human audit of decisions, with stratification by co
 
 ```yaml
 spec:
-  service: moderation-agent
+  service: refund-approver
   judgment_type: audit_sampling
   sampling:
     overall_rate: 0.01

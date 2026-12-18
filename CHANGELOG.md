@@ -66,8 +66,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (negative fixture n94), and `service` is never empty (n95, n96).
   **Breaking:** an implementation MUST reject a manifest whose inline item or
   `$ref`'d document names another service, compared as exact strings with
-  `spec.service.name`, which the schema cannot check. The examples follow: `02-high-confidence-failure`
-  and `03-audit-sampling` name the manifests that reference them
+  `spec.service.name`, a comparison the schema cannot make. The examples
+  follow: `02-high-confidence-failure` and `03-audit-sampling` name the
+  manifests that reference them
   (`payment-service`, `refund-approver`), and the judgment SLO template and
   negative fixtures n13, n17 and n19 use inline items with no `service`.
 - **A `segments` threshold names the rate it compares** (opensrm-7zpz).
@@ -125,6 +126,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is removed: declare either calibration bound, or both, and each is evaluated.
   `judgment_threshold` is inline-only and, like `judgment_slo`, only permitted on
   an `ai-gate` service.
+
+### Fixed (v2-draft)
+- **`examples/slos/payment-latency-p99.yaml` exists** (opensrm-xiy0). The
+  `template.overrides.slo` append in `template-extension.yaml`, also printed
+  in core §9 and AUTHORING §4.8, named a file that did not exist.
 
 ### Changed
 - Standardized `apiVersion` to `opensrm/v1` across spec, schema, and all examples (previously `opensrm.io/v1` in spec and `srm/v1` in schema/examples)

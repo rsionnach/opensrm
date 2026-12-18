@@ -232,7 +232,7 @@
         "service": {
           "type": "string",
           "minLength": 1,
-          "description": "The service this judgment SLO belongs to. Required in a standalone JudgmentSLO document; optional in a manifest's or template's judgment_slo item, where it defaults to, and must equal, the manifest's spec.service.name, compared as exact strings (OPENSRM-CORE-v2 §5.1). Never empty: an empty value is not an omitted one."
+          "description": "The service this judgment SLO belongs to. Required in a standalone JudgmentSLO document; optional in a manifest's or template's judgment_slo item, where it defaults to, and must equal, the manifest's spec.service.name (for a template's item, the extending manifest's spec.service.name after template expansion), compared as exact strings (OPENSRM-CORE-v2 §5.1). Never empty: an empty value is not an omitted one."
         },
         "judgment_type": {
           "enum": [

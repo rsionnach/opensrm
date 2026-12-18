@@ -4,7 +4,7 @@
 # Asserts two things:
 #   1. every file under examples/ VALIDATES (positive fixtures), except the
 #      OpenSLO documents a manifest $refs: a file in a slos/ directory whose
-#      first apiVersion is openslo/... and whose kind is SLO. Those are
+#      first document has apiVersion openslo/... and kind SLO. Those are
 #      OpenSLO's format, not this schema's, and are listed as skipped;
 #   2. every file under tests/invalid/ is REJECTED (negative fixtures) —
 #      proving the schema actually catches errors rather than rubber-stamping.
@@ -27,8 +27,10 @@ fail=0
 # is_openslo_slo FILE: the OpenSLO documents a manifest $refs, which this
 # schema does not cover. Narrow on purpose: a file outside slos/, or one
 # whose first document is not an openslo/ SLO, is validated whatever else
-# it contains. tests/invalid/n97 and tests/invalid/slos/n98-n99 each need
-# one of the three conditions; the negative loop calls a skip a leak.
+# it contains. tests/invalid/n97 and tests/invalid/slos/n98-n99 each meet
+# two of the three conditions and fail one (path, apiVersion and kind
+# respectively), so the skip must not fire on them; the negative loop
+# calls a skip a leak.
 is_openslo_slo() {
   local first_doc
   # The file up to its second `---` (a leading one is allowed).
