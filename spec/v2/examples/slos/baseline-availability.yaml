@@ -1,6 +1,9 @@
 # OpenSLO v1 SLO, $ref'd by service-manifest-template.yaml (`spec.slo`), so
 # every service extending the payment-services-base template inherits it;
 # template-extension.yaml's payment-service is the one that does.
+# Its `spec.service` names payment-service, so a second service extending
+# the template would inherit an SLO that names payment-service, not itself.
+# The example has one extending service, so the two agree here.
 # An OpenSLO document, not an OpenSRM one: validate.sh skips it.
 apiVersion: openslo/v1
 kind: SLO
