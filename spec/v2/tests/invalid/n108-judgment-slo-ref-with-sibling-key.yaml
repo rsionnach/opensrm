@@ -1,0 +1,19 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A `$ref` judgment_slo item with one sibling key, `service`. The
+# referenced document names its service (CORE §5.1); a `$ref` item carries
+# no other key, so the sibling is refused rather than read or ignored. The
+# $ref is examples/services/ai-gate.yaml's (opensrm-ku6i).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: ai-gate
+  judgment_slo:
+    - $ref: "../judgment-slos/03-audit-sampling.yaml"
+      service: checkout-api

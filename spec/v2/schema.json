@@ -81,7 +81,12 @@
       "type": "object",
       "required": ["$ref"],
       "properties": { "$ref": { "type": "string" } },
-      "description": "External reference to another document by path or URI"
+      "additionalProperties": false,
+      "description": "External reference to another document by path or URI. It carries no other key: what it points at is described in the referenced document (OPENSRM-CORE-v2 §4.1, §5.1)."
+    },
+    "NotRef": {
+      "not": { "required": ["$ref"] },
+      "description": "An inline item, which never carries `$ref`. Without this, a `$ref` beside an inline item's own keys would fail Ref (no other key) and pass as the inline form."
     },
     "ServiceManifest": {
       "type": "object",
@@ -183,6 +188,7 @@
         {
           "type": "object",
           "required": ["apiVersion", "kind"],
+          "allOf": [{ "$ref": "#/definitions/NotRef" }],
           "properties": {
             "apiVersion": { "type": "string" },
             "kind": { "const": "SLO" },
@@ -205,7 +211,7 @@
       "description": "Either an external $ref to a standalone JudgmentSLO document or an inline judgment-SLO spec (the discriminated union of the five standard types). Either way the judgment SLO belongs to the enclosing manifest's service; an inline `service` may be omitted and, when set, must name it (OPENSRM-CORE-v2 §5.1, which an implementation checks: the schema cannot compare the two).",
       "oneOf": [
         { "$ref": "#/definitions/Ref" },
-        { "$ref": "#/definitions/JudgmentSLOSpec" }
+        { "allOf": [{ "$ref": "#/definitions/JudgmentSLOSpec" }, { "$ref": "#/definitions/NotRef" }] }
       ]
     },
     "JudgmentSLODocument": {

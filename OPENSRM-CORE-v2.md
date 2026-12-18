@@ -208,6 +208,8 @@ slo:
           target: 0.99
 ```
 
+A `$ref` item carries no key other than `$ref`. Everything about the SLO, its §4.2.1 annotation included, is written in the referenced document; an implementation MUST reject a `$ref` item with any other key, rather than ignore it or merge it into the document. The schema checks this.
+
 ### 4.2 Extension via annotations
 
 OpenSLO explicitly permits extensions in specific subtrees. OpenSRM extends OpenSLO through:
@@ -286,6 +288,7 @@ A service manifest lists its judgment SLOs in its `judgment_slo` block, each ite
 
 - An inline item MAY omit `service`, and then belongs to the manifest's service. An inline item that sets `service` MUST name the manifest's service.
 - A `$ref` item's document MUST name the manifest's service in its `spec.service`.
+- A `$ref` item carries no key other than `$ref`, as in §4.1: an implementation MUST reject one with any other key.
 
 A judgment SLO names the manifest's service when its `service` is the same string as the manifest's `spec.service.name`, compared exactly: it is a service name, not an entity reference, and no case folding or trimming applies. An empty `service` does not count as omitted; the schema rejects it. An implementation MUST reject a manifest in which a judgment SLO names a service other than the manifest's. A standalone document that an implementation reaches both through a manifest's `$ref` and by resolving the catalogue (§3.1) is one judgment SLO, not two. Schema validation cannot check the comparison, because it cannot compare one value with another or follow a `$ref`. Omitting `service` is how a template carries a judgment SLO for every manifest that extends it. A `$ref`'d document names one service, so a template that references one can only be extended by that service's manifest.
 
@@ -832,3 +835,4 @@ The OpenSRM specification does not prescribe specific tooling. Readers looking f
 | 2-draft | 2026-04-19 | Repositioned as composition of CNCF-adjacent standards with narrow original contribution (judgment SLOs, reliability contracts, dependencies-with-expected-guarantees). Classical SLOs now use OpenSLO v1 documents; ownership aligns with Backstage entity refs; contracts reference OpenAPI/AsyncAPI documents; change events use CloudEvents v1.0 envelopes; telemetry uses OTel `gen_ai.*` conventions. Implementation-specific references (particular compilers, libraries, or validators) removed from normative text per the specification/tooling separation principle. |
 | 2-draft (A1 errata) | 2026-10-31 | [Addendum A1](OPENSRM-TELEMETRY-ADDENDUM-v2.md) errata applied: §2.4 and §5.3 name the A1 §4 events; §8 example `schema_ref: nthlayer.decision`; §11.2 and §11.3 superseded by A1; §13 SHOULD/MAY lists updated (the `nthlayer.decision.*` MAY becomes an A1 §10.2 MUST); §16.1 GenAI conventions URL. §5.5.6 E3 extended to judgment SLOs with no decision records; §5.5.5 defines ground-truth arrival as the outcome event's `Timestamp`; §5.2.5 defines the escalation resolution as an `nthlayer.outcome`. |
 | 2-draft (judgment SLO ownership) | 2026-12-15 | §5.1: a manifest's `judgment_slo` items are inline specs or `$ref`s to standalone documents, not embedded documents; a judgment SLO listed in a manifest belongs to the manifest's service, and an inline item's `service` is optional (opensrm-2027). §4.4 and §13 require the check. |
+| 2-draft (`$ref` items) | 2026-12-18 | §4.1, §5.1: a `$ref` item in `slo` or `judgment_slo` carries no other key, and an implementation rejects one that does; the schema's `Ref` now refuses other keys, and an inline item never carries `$ref` (opensrm-ku6i). |

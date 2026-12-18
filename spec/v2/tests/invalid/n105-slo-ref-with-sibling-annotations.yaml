@@ -1,0 +1,23 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A `$ref` SLO item with a sibling metadata.annotations block. A `$ref`
+# item carries no other key: the latency bound belongs in the referenced
+# OpenSLO document (CORE §4.1, §4.2.1). The bound here is a valid Duration,
+# so only the sibling key can be what is refused. The manifest is
+# examples/minimal.yaml plus the $ref line of examples/services/api.yaml
+# (opensrm-ku6i).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: api
+  slo:
+    - $ref: "./slos/checkout-latency-p99.yaml"
+      metadata:
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "300ms"

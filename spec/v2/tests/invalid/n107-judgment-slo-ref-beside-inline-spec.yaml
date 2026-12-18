@@ -1,0 +1,25 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# One judgment_slo item that is both forms at once: a `$ref` and an inline
+# judgment spec. A `$ref` item carries no other key (CORE §5.1) and an
+# inline item carries no `$ref`. The inline part is the reversal_rate item
+# of examples/services/ai-gate.yaml, the $ref that file's audit-sampling one
+# (opensrm-ku6i).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: ai-gate
+  judgment_slo:
+    - $ref: "../judgment-slos/03-audit-sampling.yaml"
+      judgment_type: reversal_rate
+      measurement:
+        window: 7d
+        source: lineage
+      target:
+        maximum_reversal_rate: 0.05

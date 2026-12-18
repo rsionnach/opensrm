@@ -318,6 +318,11 @@ files the tool is given to load (its load root, by default the
 manifest's directory); absolute paths and URIs are not portable and are
 refused. The same rule covers `$ref` in `judgment_slo`.
 
+**A `$ref` item has no other keys.** Write the SLO's name, annotations
+and everything else in the referenced document. A key beside `$ref`,
+such as a `metadata.annotations` block, is refused rather than ignored
+(OPENSRM-CORE-v2.md §4.1). The same holds in `judgment_slo`.
+
 **A latency SLO declares its bound in an annotation.** OpenSLO's
 `target` is the share of good requests, not the bound, and
 `displayName` is prose. Write the bound as a
@@ -342,7 +347,7 @@ already holds the bound (`le="0.3"`); keep the two the same
 → [`examples/services/slos/checkout-latency-p99.yaml`](examples/services/slos/checkout-latency-p99.yaml)
 
 **These are barely validated here.** `spec/v2/schema.json` deliberately
-checks only that each item is either a `$ref` or an object with
+checks only that each item is either a `$ref` alone or an object with
 `kind: SLO`, plus the latency-threshold annotation on an inline item.
 The body is an OpenSLO document and belongs to the OpenSLO schema.
 Validate them separately; a green `validate.sh` says nothing about
