@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — BREAKING (v2-draft)
+- **A `$ref` item carries no other key** (OPENSRM-CORE-v2.md §4.1, §5.1, §13,
+  opensrm-ku6i). A `$ref` item in `slo` or `judgment_slo` that carries any
+  other key, such as a sibling `metadata.annotations` block, is rejected
+  rather than ignored: everything about the SLO belongs in the referenced
+  document. An inline item never carries `$ref`. `spec/v2/schema.json`'s
+  `Ref` refuses other keys and both inline forms refuse `$ref` (`NotRef`);
+  negative fixtures n105-n108. A manifest with keys beside a `$ref` no longer
+  validates.
+
 ### Added (v2-draft)
 - **`opensrm.nthlayer.io/latency-threshold` annotation** (OPENSRM-CORE-v2.md
   §4.2.1, opensrm-8jpp). An OpenSLO latency SLO declares its bound as a
