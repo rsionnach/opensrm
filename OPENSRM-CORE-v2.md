@@ -282,13 +282,12 @@ spec:
   # ... type-specific fields
 ```
 
-A service manifest lists its judgment SLOs in its `judgment_slo` block, each item in one of two forms: the judgment SLO's `spec` written inline, without the document envelope, or a `$ref` to a standalone `kind: JudgmentSLO` document.
+A service manifest lists its judgment SLOs in its `judgment_slo` block, each item in one of two forms: the judgment SLO's `spec` written inline, without the document envelope, or a `$ref` to a standalone `kind: JudgmentSLO` document. As in §4.1, a `$ref` item carries no key other than `$ref` and an inline item never carries `$ref`; an implementation MUST reject an item that breaks either rule.
 
 **Ownership.** A judgment SLO belongs to exactly one service. A standalone document names it in `spec.service`, which is required there. A judgment SLO listed in a manifest's `judgment_slo` block belongs to that manifest's service, its `spec.service.name` after template expansion (§9):
 
 - An inline item MAY omit `service`, and then belongs to the manifest's service. An inline item that sets `service` MUST name the manifest's service.
 - A `$ref` item's document MUST name the manifest's service in its `spec.service`.
-- A `$ref` item carries no key other than `$ref`, as in §4.1: an implementation MUST reject one with any other key.
 - Either form: an implementation MUST reject a manifest in which a judgment SLO names a service other than the manifest's.
 
 A judgment SLO names the manifest's service when its `service` is the same string as the manifest's `spec.service.name`, compared exactly: it is a service name, not an entity reference, and no case folding or trimming applies. An empty `service` does not count as omitted; the schema rejects it. Schema validation cannot check the comparison, because it cannot compare one value with another or follow a `$ref`.

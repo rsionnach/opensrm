@@ -1,0 +1,27 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# An inline slo item with no apiVersion. Every OpenSLO v1 document carries
+# apiVersion: openslo/v1 (CORE §4.1 shows it on the inline example). Pins
+# InlineSLO's required list. The manifest is examples/minimal.yaml plus
+# n101's SLO with a valid bound and no apiVersion (opensrm-ku6i).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: checkout-api
+spec:
+  owner:
+    group: "group:default/sre-checkout"
+  service:
+    name: checkout-api
+    type: api
+  slo:
+    - kind: SLO
+      metadata:
+        name: checkout-latency-p99
+        annotations:
+          opensrm.nthlayer.io/latency-threshold: "300ms"
+      spec:
+        service: checkout-api
+        objectives:
+          - displayName: "99% under 300ms"
+            target: 0.99
