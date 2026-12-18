@@ -1,6 +1,6 @@
-# An OpenSLO SLO outside a slos/ directory is not skipped: validate.sh
-# checks it against this schema, which rejects it. Pins the skip's path
-# condition (opensrm-b0uy).
+# MUST be rejected: an OpenSLO SLO outside a slos/ directory fails the skip's path condition (opensrm-b0uy).
+# It meets the other two (openslo/ apiVersion, kind SLO), so validate.sh checks it against this
+# schema, which rejects it.
 apiVersion: openslo/v1
 kind: SLO
 metadata:

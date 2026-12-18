@@ -1,0 +1,39 @@
+# OpenSLO v1 SLO, appended by template-extension.yaml
+# (`template.overrides.slo`) to the SLOs payment-service inherits from the
+# payment-services-base template. A shorter form of the same SLO (same
+# name, bound and target) is written inline in service-manifest-full.yaml.
+# An OpenSLO document, not an OpenSRM one: validate.sh skips it.
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: payment-latency-p99
+  displayName: Payment latency p99
+  annotations:
+    # The bound, also written as le="0.5" in the good query (CORE §4.2.1).
+    opensrm.nthlayer.io/latency-threshold: "500ms"
+spec:
+  service: payment-service
+  description: "Share of payment requests answered within 500ms"
+  indicator:
+    metadata:
+      name: payment-fast-requests
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: sum(rate(http_request_duration_seconds_bucket{service="payment-service",le="0.5"}[5m]))
+        total:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: sum(rate(http_request_duration_seconds_count{service="payment-service"}[5m]))
+  timeWindow:
+    - duration: 30d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: "99% under 500ms"
+      target: 0.99

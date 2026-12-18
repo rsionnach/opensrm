@@ -1,6 +1,5 @@
-# Under slos/ with an openslo/ apiVersion, but kind Service, not SLO: only
-# SLO documents are skipped, so validate.sh checks it and rejects it.
-# Pins the skip's kind condition (opensrm-b0uy).
+# MUST be rejected: kind Service fails the skip's kind condition, which skips only SLO documents (opensrm-b0uy).
+# It meets the other two (under slos/, openslo/ apiVersion), so validate.sh checks it and rejects it.
 apiVersion: openslo/v1
 kind: Service
 metadata:
