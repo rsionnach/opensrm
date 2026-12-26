@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Reference kinds** (OPENSRM-CORE-v2.md §3, §7, opensrm-xktw.2).
   `owner.group` and `owner.escalation` must be `group:` references, and
   `dependencies[].service` a `component:` or `resource:` reference. Any
-  entity kind validated before. Negative fixtures n111-n113.
+  entity kind validated before. Negative fixtures n111-n113 and n137.
 - **Keys v2 replaced are refused by name** (opensrm-vquh):
   `spec.observability`, and `type` and `criticality` on a dependency. They
   validated and were ignored before. Negative fixtures n114-n117.
@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added (v2-draft)
 - **`spec.outcomes`** (OPENSRM-CORE-v2.md §3.2, opensrm-xktw.2). Optional:
   what a service's decisions are worth, for estimating an incident's cost.
-  Negative fixtures n120-n131.
+  Negative fixtures n120-n136.
 - **Rejection reasons are checked** (opensrm-vquh). `spec/v2/validate.sh`
   compares why each negative fixture is rejected with
   `tests/invalid/expected-errors.txt`, and runs in CI.

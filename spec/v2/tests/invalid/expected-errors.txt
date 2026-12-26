@@ -38,8 +38,8 @@ n112-owner-escalation-not-a-group.yaml | $.spec.owner.escalation | 'user:default
 n113-dependency-wrong-ref-kind.yaml | $.spec.dependencies[0].service | 'system:default/checkout' does not match '^(component|resource):'
 n114-dependency-v1-type.yaml | $.spec.dependencies[0].type | 'database' should not be valid under {}
 n115-dependency-criticality.yaml | $.spec.dependencies[0].criticality | 'high' should not be valid under {}
-n116-v1-observability-block.yaml | $.spec.observability | {'metrics': ['http_requests_total']} should not be valid under {}
-n117-template-observability-block.yaml | $.spec.observability | {'metrics': ['http_requests_total']} should not be valid under {}
+n116-v1-observability-block.yaml | $.spec.observability | {'metrics': {'required': ['http_server_requests_total']}} should not be valid under {}
+n117-template-observability-block.yaml | $.spec.observability | {'metrics': {'required': ['http_server_requests_total']}} should not be valid under {}
 n118-template-declaring-service-name.yaml | $.spec.service | False schema does not allow 'payment-api'
 n119-extending-manifest-without-service-name.yaml | $.spec.service | 'name' is a required property
 n12-calibration-one-bin.yaml | $.spec.judgment_threshold[0].measurement.bins | 1 is less than the minimum of 2
@@ -56,6 +56,18 @@ n129-outcomes-negative-volume.yaml | $.spec.outcomes.volume.estimated_daily_deci
 n13-judgment-slo-non-ai-gate.yaml | $.spec | False schema does not allow [{'judgment_type': 'reversal_rate', 'measurement': {'window': '7d', 'source': 'lineage'}, 'target': {'maximum_reversal_rate': 0.05}}]
 n130-outcomes-negative-peak-multiplier.yaml | $.spec.outcomes.volume.peak_multiplier | -2 is less than the minimum of 0
 n131-template-outcomes-missing-decision-value.yaml | $.spec.outcomes | 'decision_value' is a required property
+n132-outcomes-amounts-not-numbers.yaml | $.spec.outcomes.decision_value.correct | '2.4' is not of type 'number'
+n132-outcomes-amounts-not-numbers.yaml | $.spec.outcomes.decision_value.false_positive.cost | '35' is not of type 'number'
+n132-outcomes-amounts-not-numbers.yaml | $.spec.outcomes.volume.estimated_daily_decisions | '40000' is not of type 'number'
+n132-outcomes-amounts-not-numbers.yaml | $.spec.outcomes.volume.peak_multiplier | '3' is not of type 'number'
+n133-outcomes-names-not-strings.yaml | $.spec.outcomes.decision_value.currency | 978 is not of type 'string'
+n133-outcomes-names-not-strings.yaml | $.spec.outcomes.revenue.signal | 5 is not of type 'string'
+n134-outcomes-parts-not-mappings.yaml | $.spec.outcomes.decision_value.false_positive | 35 is not of type 'object'
+n134-outcomes-parts-not-mappings.yaml | $.spec.outcomes.revenue | 'direct' is not of type 'object'
+n134-outcomes-parts-not-mappings.yaml | $.spec.outcomes.volume | 40000 is not of type 'object'
+n135-outcomes-decision-value-not-a-mapping.yaml | $.spec.outcomes.decision_value | 2.4 is not of type 'object'
+n136-outcomes-not-a-mapping.yaml | $.spec.outcomes | 2.4 is not of type 'object'
+n137-dependency-without-namespace.yaml | $.spec.dependencies[0].service | 'resource:postgresql' does not match '^[a-z][a-z0-9]*:[a-z0-9][a-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$'
 n14-missing-service-type.yaml | $.spec.service | 'type' is a required property
 n15-bad-service-type.yaml | $.spec.service.type | 'gateway' does not match '^x-[a-z][a-z0-9-]*$'
 n15-bad-service-type.yaml | $.spec.service.type | 'gateway' is not one of ['api', 'worker', 'stream', 'ai-gate', 'batch', 'database']

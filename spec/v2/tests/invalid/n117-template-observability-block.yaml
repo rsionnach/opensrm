@@ -8,4 +8,5 @@ metadata:
   name: template-observability-block
 spec:
   observability:
-    metrics: [http_requests_total]
+    metrics:
+      required: [http_server_requests_total]

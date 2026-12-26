@@ -13,4 +13,5 @@ spec:
     name: payment-api
     type: api
   observability:
-    metrics: [http_requests_total]
+    metrics:
+      required: [http_server_requests_total]
