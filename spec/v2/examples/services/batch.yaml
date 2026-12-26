@@ -10,7 +10,7 @@ metadata:
   name: nightly-reconciliation
   namespace: default
   labels:
-    tier: standard   # optional in the schema
+    tier: standard
 spec:
   owner:
     group: "group:default/sre-finance"

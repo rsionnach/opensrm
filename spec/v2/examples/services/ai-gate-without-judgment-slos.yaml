@@ -12,7 +12,7 @@ metadata:
   name: refund-triage
   namespace: default
   labels:
-    tier: standard   # optional in the schema
+    tier: standard
 spec:
   owner:
     group: "group:default/payments"

@@ -6,7 +6,7 @@ kind: ServiceManifest
 metadata:
   name: triage-agent
   labels:
-    tier: critical   # optional in the schema
+    tier: critical
 spec:
   owner:
     group: group:default/risk

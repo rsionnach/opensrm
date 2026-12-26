@@ -1,7 +1,7 @@
 # NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
 #
 # v2 has no `criticality` key: `fallback` says what happens when the
-# dependency fails (AUTHORING §4.7).
+# dependency fails (CORE §7).
 apiVersion: opensrm.nthlayer.io/v2
 kind: ServiceManifest
 metadata:

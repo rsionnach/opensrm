@@ -655,7 +655,7 @@
       "properties": {
         "service": { "$ref": "#/definitions/DependencyRef" },
         "type": { "not": {}, "description": "v1's dependency type. The kind of the `service` reference replaces it (AUTHORING.md §7.5). Rejected so a v1 leftover fails instead of being silently ignored." },
-        "criticality": { "not": {}, "description": "v2 has no criticality key; `fallback` says what happens when the dependency fails (AUTHORING.md §4.7). Rejected so it fails instead of being silently ignored." },
+        "criticality": { "not": {}, "description": "v2 has no criticality key; `fallback` says what happens when the dependency fails (OPENSRM-CORE-v2.md §7). Rejected so it fails instead of being silently ignored." },
         "contract_ref": { "type": "string" },
         "expected_availability": { "$ref": "#/definitions/Ratio" },
         "expected_latency_p99": { "$ref": "#/definitions/Duration" },

@@ -1211,14 +1211,10 @@ over-read:
   `additionalProperties: false` on `spec`, so a typo like `judgement_slo`
   or `contract` (singular, v1 habit) is silently ignored rather than
   flagged. Your block simply does nothing. This is deliberate while v2 is
-  a draft: a manifest can carry a key the schema does not know yet
-  ([README](README.md#unknown-keys)). Three keys from v1 or early v2 are
-  refused by name: `spec.observability`, and `type` and `criticality` on a
-  dependency. A `$ref` item in `slo` or `judgment_slo` is closed
-  ([§4.3](#43-slo--classical-slos)), and so is
-  `judgment_threshold`: each entry, and its `measurement`,
-  `probe` and `outcome_signal` objects, is closed, so an unknown key
-  there *is* an error (CORE §5.5). The schema checks this only for entries
+  a draft. The exceptions, closed objects such as a `judgment_threshold`
+  entry and a few v1 keys refused by name, are listed in the
+  [README](README.md#unknown-keys). For `judgment_threshold` the schema
+  checks only entries
   declared under `judgment_threshold` itself: `template.overrides` is not
   validated at all, so an entry appended through
   `overrides.judgment_threshold` is checked by your implementation, not by
@@ -1541,6 +1537,10 @@ proves the constraint bites, then run `validate.sh --update` and read the
 diff: the fixture's new lines must include the reason you wrote it for.
 (Where a value may take one of several forms, such as a `$ref` or an inline
 document, there is a line for each form it fails.)
+
+**Reading a refusal.** `... should not be valid under {}` means the key is
+refused by name, whatever its value. Its `description` in `schema.json` says
+what replaces it.
 
 **What green means.** Your manifest is well-formed: the envelope is
 right, required fields are present, ratios are in range, durations and

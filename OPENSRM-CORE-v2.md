@@ -102,7 +102,7 @@ spec:
   owner:
     group: "group:default/sre-payments"
     escalation: "group:default/sre-on-call"
-    technical_contact: "user:default/jane.doe"    # `group` and `escalation` are group: references
+    technical_contact: "user:default/jane.doe"
 
   # Service identity
   service:
@@ -143,6 +143,8 @@ spec:
     extends: "template:default/payment-services-base"
 ```
 
+In `owner`, `group` and `escalation` MUST be `group:` references. `technical_contact` MAY be any entity reference, usually a `user:`.
+
 The manifest uses Backstage's `apiVersion/kind/metadata/spec` envelope shape. This is deliberate: any Backstage catalogue can treat OpenSRM manifests as additional entity kinds with no parsing infrastructure changes.
 
 ### 3.1 Service types
@@ -172,9 +174,9 @@ Type-conditional validation, restoring the v1 rule:
 
 `type` is not inheritable. A `ServiceManifestTemplate` MUST NOT declare `spec.service.type`, and an extending manifest MUST declare its own. Were a template permitted one, a template typed `ai-gate` carrying judgment SLOs and a manifest typed `worker` extending it would both validate alone, and the resolved manifest's verdict would depend on whose value an implementation kept — the same two files accepted by one conformant implementation and rejected by another.
 
-Because template resolution happens at load time rather than during schema validation, a template carrying `judgment_slo` or `judgment_threshold` could otherwise supply them to a manifest of any type. An implementation MUST therefore revalidate the fully resolved manifest, after template expansion, against the same rules (§9, §13).
-
 `name` is not inheritable either. A `ServiceManifestTemplate` MUST NOT declare `spec.service.name`, and an extending manifest MUST declare its own; an implementation MUST NOT fall back to `metadata.name`. The name identifies one service, and a template's would give every manifest extending it the same one.
+
+Because template resolution happens at load time rather than during schema validation, a template carrying `judgment_slo` or `judgment_threshold` could otherwise supply them to a manifest of any type. An implementation MUST therefore revalidate the fully resolved manifest, after template expansion, against the same rules (§9, §13).
 
 ### 3.2 Outcomes
 
@@ -199,7 +201,7 @@ outcomes:
 - `revenue` is optional: `attribution` (`direct`, `indirect` or `supporting`) and `signal`, the backend-neutral identifier of the signal that measures it.
 - `volume` is optional: `estimated_daily_decisions` and `peak_multiplier` (default 1), both zero or more. It is a fallback. An implementation MUST prefer an observed decision count where it has one.
 
-An implementation MUST NOT report a failure cost the manifest does not declare as zero: the figure is unknown. The block is distinct from the `outcomes` judgment SLO type (§5.2.4).
+Where the manifest declares no failure cost for a kind of wrong decision, an implementation MUST report that cost as unknown, not as zero. The block is distinct from the `outcomes` judgment SLO type (§5.2.4).
 
 ## 4. Classical SLOs (via OpenSLO)
 
@@ -794,6 +796,8 @@ An OpenSRM v2 implementation MUST:
 - Enforce the same type-conditional rules on standalone `kind: JudgmentSLO` documents when binding them to the service each names, so the rules cannot be bypassed by moving a judgment SLO into a second file
 - Bind every judgment SLO a manifest lists, inline or by `$ref`, to that manifest's service after template expansion, and reject a manifest in which one names another service (§5.1)
 - Reject a `slo` or `judgment_slo` item that carries `$ref` beside any other key (§4.1, §5.1)
+- Reject a manifest that declares no `spec.service.name` of its own, whatever its template or `metadata.name` says (§3.1)
+- Where it estimates the cost of an incident, prefer an observed decision count to `outcomes.volume`, and report an undeclared failure cost as unknown (§3.2)
 - Where it evaluates judgment thresholds, support all five threshold types (§5.5)
 - Where it evaluates judgment thresholds, evaluate every declared bound of every entry, treating a measured value that strictly exceeds a bound as a breach and a value equal to it as within bounds (§5.5.6 E1)
 - Where it evaluates judgment thresholds, compare Duration bounds after normalising both values to a common unit (§5.5.6 E2)

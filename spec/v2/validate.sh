@@ -138,7 +138,8 @@ fi
 if diff -u --label expected --label actual "$expected" - <<<"$actual"; then
   echo "  ok      $expected"
 else
-  echo "  FAIL    a fixture is rejected for another reason than $expected records"
+  echo "  FAIL    the reasons differ from $expected; if that is intended,"
+  echo "          run validate.sh --update and read the diff"
   fail=1
 fi
 

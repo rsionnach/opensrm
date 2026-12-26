@@ -8,7 +8,7 @@ metadata:
   name: ledger-primary
   namespace: default
   labels:
-    tier: critical   # optional in the schema
+    tier: critical
 spec:
   owner:
     group: "group:default/sre-finance"
