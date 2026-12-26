@@ -1210,8 +1210,9 @@ over-read:
   a draft: a manifest can carry a key the schema does not know yet
   ([README](README.md#unknown-keys)). Three keys from v1 or early v2 are
   refused by name: `spec.observability`, and `type` and `criticality` on a
-  dependency. The other
-  exception is `judgment_threshold`: each entry, and its `measurement`,
+  dependency. A `$ref` item in `slo` or `judgment_slo` is closed
+  ([§4.3](#43-slo--classical-slos)), and so is
+  `judgment_threshold`: each entry, and its `measurement`,
   `probe` and `outcome_signal` objects, is closed, so an unknown key
   there *is* an error (CORE §5.5). The schema checks this only for entries
   declared under `judgment_threshold` itself: `template.overrides` is not
@@ -1532,7 +1533,9 @@ The negative half matters as much as the positive half. It is what
 stops the schema from degrading into one that rubber-stamps anything.
 If you add a constraint, add a fixture under `tests/invalid/` that
 proves the constraint bites, then run `validate.sh --update` and read the
-diff: each new line must be the reason you wrote the fixture for.
+diff: the fixture's new lines must include the reason you wrote it for.
+(Where a value may take one of several forms, such as a `$ref` or an inline
+document, there is a line for each form it fails.)
 
 **What green means.** Your manifest is well-formed: the envelope is
 right, required fields are present, ratios are in range, durations and

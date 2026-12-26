@@ -1,17 +1,38 @@
 n1-ratio-oob.yaml | $.spec.target.maximum_reversal_rate | 1.5 is greater than the maximum of 1
 n10-bad-metric-type.yaml | $.spec.instrumentation.required_metrics[0].type | 'countr' is not one of ['counter', 'gauge', 'histogram', 'summary']
+n100-latency-threshold-not-a-duration.yaml | $.spec.slo[0] | '$ref' is a required property
+n100-latency-threshold-not-a-duration.yaml | $.spec.slo[0] | Additional properties are not allowed ('apiVersion', 'kind', 'metadata', 'spec' were unexpected)
 n100-latency-threshold-not-a-duration.yaml | $.spec.slo[0].metadata.annotations['opensrm.nthlayer.io/latency-threshold'] | '0.3' does not match '^[0-9]*[1-9][0-9]*(ms|s|m|h|d|w)$'
+n101-latency-threshold-zero.yaml | $.spec.slo[0] | '$ref' is a required property
+n101-latency-threshold-zero.yaml | $.spec.slo[0] | Additional properties are not allowed ('apiVersion', 'kind', 'metadata', 'spec' were unexpected)
 n101-latency-threshold-zero.yaml | $.spec.slo[0].metadata.annotations['opensrm.nthlayer.io/latency-threshold'] | '0ms' does not match '^[0-9]*[1-9][0-9]*(ms|s|m|h|d|w)$'
+n102-latency-threshold-multi-digit-zero.yaml | $.spec.slo[0] | '$ref' is a required property
+n102-latency-threshold-multi-digit-zero.yaml | $.spec.slo[0] | Additional properties are not allowed ('apiVersion', 'kind', 'metadata', 'spec' were unexpected)
 n102-latency-threshold-multi-digit-zero.yaml | $.spec.slo[0].metadata.annotations['opensrm.nthlayer.io/latency-threshold'] | '00ms' does not match '^[0-9]*[1-9][0-9]*(ms|s|m|h|d|w)$'
+n103-latency-threshold-unquoted-number.yaml | $.spec.slo[0] | '$ref' is a required property
+n103-latency-threshold-unquoted-number.yaml | $.spec.slo[0] | Additional properties are not allowed ('apiVersion', 'kind', 'metadata', 'spec' were unexpected)
 n103-latency-threshold-unquoted-number.yaml | $.spec.slo[0].metadata.annotations['opensrm.nthlayer.io/latency-threshold'] | 300 is not of type 'string'
+n104-latency-threshold-trailing-text.yaml | $.spec.slo[0] | '$ref' is a required property
+n104-latency-threshold-trailing-text.yaml | $.spec.slo[0] | Additional properties are not allowed ('apiVersion', 'kind', 'metadata', 'spec' were unexpected)
 n104-latency-threshold-trailing-text.yaml | $.spec.slo[0].metadata.annotations['opensrm.nthlayer.io/latency-threshold'] | '1min' does not match '^[0-9]*[1-9][0-9]*(ms|s|m|h|d|w)$'
+n105-slo-ref-with-sibling-annotations.yaml | $.spec.slo[0] | 'apiVersion' is a required property
+n105-slo-ref-with-sibling-annotations.yaml | $.spec.slo[0] | 'kind' is a required property
 n105-slo-ref-with-sibling-annotations.yaml | $.spec.slo[0] | Additional properties are not allowed ('metadata' was unexpected)
+n105-slo-ref-with-sibling-annotations.yaml | $.spec.slo[0] | {'$ref': './slos/checkout-latency-p99.yaml', 'metadata': {'annotations': {'opensrm.nthlayer.io/latency-threshold': '300ms'}}} should not be valid under {'required': ['$ref']}
 n106-slo-ref-beside-inline-document.yaml | $.spec.slo[0] | Additional properties are not allowed ('apiVersion', 'kind', 'metadata', 'spec' were unexpected)
+n106-slo-ref-beside-inline-document.yaml | $.spec.slo[0] | {'$ref': './slos/checkout-latency-p99.yaml', 'apiVersion': 'openslo/v1', 'kind': 'SLO', 'metadata': {'name': 'checkout-latency-p99', 'annotations': {'opensrm.nthlayer.io/latency-threshold': '300ms'}}, 'spec': {'service': 'checkout-api', 'objectives': [{'displayName': '99% under 300ms', 'target': 0.99}]}} should not be valid under {'required': ['$ref']}
 n107-judgment-slo-ref-beside-inline-spec.yaml | $.spec.judgment_slo[0] | Additional properties are not allowed ('judgment_type', 'measurement', 'target' were unexpected)
+n107-judgment-slo-ref-beside-inline-spec.yaml | $.spec.judgment_slo[0] | {'$ref': '../judgment-slos/03-audit-sampling.yaml', 'judgment_type': 'reversal_rate', 'measurement': {'window': '7d', 'source': 'lineage'}, 'target': {'maximum_reversal_rate': 0.05}} should not be valid under {'required': ['$ref']}
+n108-judgment-slo-ref-with-sibling-key.yaml | $.spec.judgment_slo[0] | 'judgment_type' is a required property
 n108-judgment-slo-ref-with-sibling-key.yaml | $.spec.judgment_slo[0] | Additional properties are not allowed ('service' was unexpected)
+n108-judgment-slo-ref-with-sibling-key.yaml | $.spec.judgment_slo[0] | {'$ref': '../judgment-slos/03-audit-sampling.yaml', 'service': 'checkout-api'} should not be valid under {'required': ['$ref']}
+n109-inline-slo-wrong-kind.yaml | $.spec.slo[0] | '$ref' is a required property
+n109-inline-slo-wrong-kind.yaml | $.spec.slo[0] | Additional properties are not allowed ('apiVersion', 'kind', 'metadata', 'spec' were unexpected)
 n109-inline-slo-wrong-kind.yaml | $.spec.slo[0].kind | 'SLO' was expected
 n11-bad-kind.yaml | $.kind | 'ServiceReliabilityManifest' is not one of ['ServiceManifest', 'JudgmentSLO', 'ServiceManifestTemplate']
 n110-inline-slo-missing-apiversion.yaml | $.spec.slo[0] | '$ref' is a required property
+n110-inline-slo-missing-apiversion.yaml | $.spec.slo[0] | 'apiVersion' is a required property
+n110-inline-slo-missing-apiversion.yaml | $.spec.slo[0] | Additional properties are not allowed ('kind', 'metadata', 'spec' were unexpected)
 n111-owner-group-not-a-group.yaml | $.spec.owner.group | 'user:default/jane.doe' does not match '^group:'
 n112-owner-escalation-not-a-group.yaml | $.spec.owner.escalation | 'user:default/jane.doe' does not match '^group:'
 n113-dependency-wrong-ref-kind.yaml | $.spec.dependencies[0].service | 'system:default/checkout' does not match '^(component|resource):'
@@ -36,9 +57,11 @@ n13-judgment-slo-non-ai-gate.yaml | $.spec | False schema does not allow [{'judg
 n130-outcomes-negative-peak-multiplier.yaml | $.spec.outcomes.volume.peak_multiplier | -2 is less than the minimum of 0
 n131-template-outcomes-missing-decision-value.yaml | $.spec.outcomes | 'decision_value' is a required property
 n14-missing-service-type.yaml | $.spec.service | 'type' is a required property
+n15-bad-service-type.yaml | $.spec.service.type | 'gateway' does not match '^x-[a-z][a-z0-9-]*$'
 n15-bad-service-type.yaml | $.spec.service.type | 'gateway' is not one of ['api', 'worker', 'stream', 'ai-gate', 'batch', 'database']
 n16-empty-judgment-slo-on-non-ai-gate.yaml | $.spec | False schema does not allow []
 n17-judgment-slo-on-extension-type.yaml | $.spec | False schema does not allow [{'judgment_type': 'reversal_rate', 'measurement': {'window': '7d', 'source': 'lineage'}, 'target': {'maximum_reversal_rate': 0.05}}]
+n18-bare-extension-prefix.yaml | $.spec.service.type | 'x-' does not match '^x-[a-z][a-z0-9-]*$'
 n18-bare-extension-prefix.yaml | $.spec.service.type | 'x-' is not one of ['api', 'worker', 'stream', 'ai-gate', 'batch', 'database']
 n19-template-declaring-type.yaml | $.spec.service | False schema does not allow 'ai-gate'
 n2-bad-duration.yaml | $.spec.measurement.window | '7days' does not match '^[0-9]+(ms|s|m|h|d|w)$'
@@ -49,6 +72,7 @@ n23-audit-backlog-in-audit-sampling-target.yaml | $.spec.target | False schema d
 n24-threshold-on-non-ai-gate.yaml | $.spec | False schema does not allow [{'type': 'stability', 'probe': {'frozen_input_set': 's3://probes/x.jsonl', 'frequency': 'daily'}, 'bounds': {'maximum_drift': 0.02}}]
 n25-threshold-unknown-bound.yaml | $.spec.judgment_threshold[0].bounds | Additional properties are not allowed ('maximum_variance_from_overall' was unexpected)
 n26-calibration-threshold-no-bounds.yaml | $.spec.judgment_threshold[0].bounds | 'maximum_brier_score' is a required property
+n26-calibration-threshold-no-bounds.yaml | $.spec.judgment_threshold[0].bounds | 'maximum_expected_calibration_error' is a required property
 n27-feedback-latency-ratio-bound.yaml | $.spec.judgment_threshold[0].bounds.maximum_p50 | 0.5 is not of type 'string'
 n28-calibration-threshold-stale-method.yaml | $.spec.judgment_threshold[0].measurement.method | 'brier_score' should not be valid under {}
 n29-threshold-missing-type.yaml | $.spec.judgment_threshold[0] | 'type' is a required property
@@ -60,7 +84,11 @@ n32-threshold-target.yaml | $.spec.judgment_threshold[0] | Additional properties
 n32-threshold-target.yaml | $.spec.judgment_threshold[0].target | {'maximum_brier_score': 0.05} should not be valid under {}
 n33-threshold-judgment-type.yaml | $.spec.judgment_threshold[0] | Additional properties are not allowed ('judgment_type' was unexpected)
 n33-threshold-judgment-type.yaml | $.spec.judgment_threshold[0].judgment_type | 'stability' should not be valid under {}
+n34-segments-inline-judgment-slo.yaml | $.spec.judgment_slo[0] | '$ref' is a required property
+n34-segments-inline-judgment-slo.yaml | $.spec.judgment_slo[0] | Additional properties are not allowed ('judgment_type', 'segment_dimension', 'segment_values', 'service', 'target' were unexpected)
 n34-segments-inline-judgment-slo.yaml | $.spec.judgment_slo[0].judgment_type | 'segments' is not one of ['reversal_rate', 'high_confidence_failure', 'audit_sampling', 'outcomes', 'escalation']
+n35-template-calibration-judgment-slo.yaml | $.spec.judgment_slo[0] | '$ref' is a required property
+n35-template-calibration-judgment-slo.yaml | $.spec.judgment_slo[0] | Additional properties are not allowed ('judgment_type', 'measurement', 'service', 'target' were unexpected)
 n35-template-calibration-judgment-slo.yaml | $.spec.judgment_slo[0].judgment_type | 'calibration' is not one of ['reversal_rate', 'high_confidence_failure', 'audit_sampling', 'outcomes', 'escalation']
 n36-threshold-service.yaml | $.spec.judgment_threshold[0] | Additional properties are not allowed ('service' was unexpected)
 n36-threshold-service.yaml | $.spec.judgment_threshold[0].service | 'other-svc' should not be valid under {}
@@ -75,6 +103,7 @@ n43-segments-threshold-empty-bounds.yaml | $.spec.judgment_threshold[0].bounds |
 n44-stability-threshold-empty-bounds.yaml | $.spec.judgment_threshold[0].bounds | 'maximum_drift' is a required property
 n45-audit-backlog-threshold-empty-bounds.yaml | $.spec.judgment_threshold[0].bounds | 'maximum_age' is a required property
 n46-feedback-latency-threshold-empty-bounds.yaml | $.spec.judgment_threshold[0].bounds | 'maximum_p50' is a required property
+n46-feedback-latency-threshold-empty-bounds.yaml | $.spec.judgment_threshold[0].bounds | 'maximum_p90' is a required property
 n47-threshold-missing-bounds.yaml | $.spec.judgment_threshold[0] | 'bounds' is a required property
 n47-threshold-missing-bounds.yaml | $.spec.judgment_threshold[0] | 'bounds' is a required property
 n48-threshold-unknown-type.yaml | $.spec.judgment_threshold[0].type | 'drift' is not one of ['segments', 'stability', 'calibration', 'audit_backlog', 'feedback_latency']
@@ -91,6 +120,9 @@ n56-calibration-threshold-missing-bins.yaml | $.spec.judgment_threshold[0].measu
 n57-calibration-threshold-missing-window.yaml | $.spec.judgment_threshold[0].measurement | 'window' is a required property
 n58-segments-threshold-variance-above-one.yaml | $.spec.judgment_threshold[0].bounds.maximum_variance_from_overall | 1.5 is greater than the maximum of 1
 n59-stability-threshold-drift-above-one.yaml | $.spec.judgment_threshold[0].bounds.maximum_drift | 1.5 is greater than the maximum of 1
+n6-bad-priority.yaml | $.spec.breach_actions[0] | 'action_request' is a required property
+n6-bad-priority.yaml | $.spec.breach_actions[0] | 'notify' is a required property
+n6-bad-priority.yaml | $.spec.breach_actions[0] | 'reduce_autonomy' is a required property
 n6-bad-priority.yaml | $.spec.breach_actions[0].create_case.priority | 'URGENT' is not one of ['P0', 'P1', 'P2', 'P3']
 n60-calibration-threshold-ece-above-one.yaml | $.spec.judgment_threshold[0].bounds.maximum_expected_calibration_error | 1.5 is greater than the maximum of 1
 n61-calibration-threshold-brier-above-one.yaml | $.spec.judgment_threshold[0].bounds.maximum_brier_score | 1.5 is greater than the maximum of 1
@@ -132,6 +164,8 @@ n92-segments-outcome-signal-window-not-duration.yaml | $.spec.judgment_threshold
 n93-required-trace-unknown-emitter.yaml | $.spec.instrumentation.required_traces[0].emitted_by | 'sdk' is not one of ['application', 'provider']
 n94-judgment-slo-document-without-service.yaml | $.spec | 'service' is a required property
 n95-judgment-slo-document-empty-service.yaml | $.spec.service | '' should be non-empty
+n96-judgment-slo-inline-empty-service.yaml | $.spec.judgment_slo[0] | '$ref' is a required property
+n96-judgment-slo-inline-empty-service.yaml | $.spec.judgment_slo[0] | Additional properties are not allowed ('judgment_type', 'measurement', 'service', 'target' were unexpected)
 n96-judgment-slo-inline-empty-service.yaml | $.spec.judgment_slo[0].service | '' should be non-empty
 n97-openslo-document-outside-slos.yaml | $.apiVersion | 'opensrm.nthlayer.io/v2' was expected
 n97-openslo-document-outside-slos.yaml | $.kind | 'SLO' is not one of ['ServiceManifest', 'JudgmentSLO', 'ServiceManifestTemplate']

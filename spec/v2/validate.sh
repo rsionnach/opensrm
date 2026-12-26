@@ -12,8 +12,9 @@
 #      another reason, no longer tests its rule.
 #
 # After adding a negative fixture or changing the schema, rewrite the expected
-# errors and READ THE DIFF: each line must be the reason its fixture's header
-# gives.
+# errors and READ THE DIFF: a fixture's lines must include the reason its header
+# gives. Where a value may take one of several forms (oneOf, anyOf), there is a
+# line for each form it fails, so the others say why it is not that form.
 #
 #   bash spec/v2/validate.sh            # check
 #   bash spec/v2/validate.sh --update   # rewrite expected-errors.txt, then check
@@ -56,7 +57,7 @@ is_openslo_slo() {
 # file is invalid, so what proves it ran is the report, not the exit code.
 report() {
   local out
-  out="$("${cjs[@]}" -o json --schemafile schema.json "$@")"
+  out="$("${cjs[@]}" -v -o json --schemafile schema.json "$@")"
   if ! jq -e 'has("status") and has("errors")' >/dev/null 2>&1 <<<"$out"; then
     echo "validate.sh: the validator gave no report (are uvx and jq installed?)" >&2
     return 1
@@ -120,10 +121,10 @@ for f in "${negatives[@]}"; do
 done
 
 echo "== reasons for rejection =="
-# One line per error: file, path, message. Inside a oneOf or anyOf the
-# validator's best deep match is the useful message; the outer one only says
-# that no branch matched.
-actual="$(jq -r '.errors[] | . as $e | (.best_deep_match // .)
+# One line per error: file, path, message. For a oneOf or anyOf, one line per
+# branch error: the outer message only says that no branch matched, and the
+# validator's single "best" one can be the wrong branch's.
+actual="$(jq -r '.errors[] | . as $e | (if .has_sub_errors then .sub_errors[] else . end)
   | [($e.filename | ltrimstr("tests/invalid/")), .path, .message] | join(" | ")' <<<"$bad" \
   | LC_ALL=C sort)"
 if [ "$update" -eq 1 ]; then
