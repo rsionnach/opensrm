@@ -6,7 +6,7 @@ kind: ServiceManifest
 metadata:
   name: intake-agent
   labels:
-    tier: critical   # optional in the schema; nthlayer-common still requires it (opensrm-9bil)
+    tier: critical   # optional in the schema
 spec:
   owner:
     group: group:default/risk
