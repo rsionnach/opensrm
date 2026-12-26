@@ -195,7 +195,7 @@ outcomes:
     peak_multiplier: 3
 ```
 
-- `decision_value` is REQUIRED when the block is present, with `correct` (the average value of one correct decision) and `currency` (an ISO 4217 alphabetic code). `false_positive` and `false_negative` are optional; each has a `cost` of zero or more and an optional `category`: `financial_loss`, `friction`, `compliance`, `reputational` or `operational`.
+- `decision_value` is REQUIRED when the block is present, including in a manifest whose template declares one, with `correct` (the average value of one correct decision) and `currency` (an ISO 4217 alphabetic code). `false_positive` and `false_negative` are optional; each has a `cost` of zero or more and an optional `category`: `financial_loss`, `friction`, `compliance`, `reputational` or `operational`.
 - `revenue` is optional: `attribution` (`direct`, `indirect` or `supporting`) and `signal`, the backend-neutral identifier of the signal that measures it.
 - `volume` is optional: `estimated_daily_decisions` and `peak_multiplier` (default 1), both zero or more. It is a fallback. An implementation MUST prefer an observed decision count where it has one.
 

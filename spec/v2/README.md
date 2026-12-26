@@ -61,7 +61,8 @@ exceptions are chosen one at a time:
 - **Keys refused by name**, where a v1 or early v2 key has a known
   replacement: `spec.observability`, a dependency's `type` and
   `criticality`, and the `judgment_threshold` keys carried over from
-  `judgment_slo`.
+  `judgment_slo`. A dependency's v1 `critical` is not refused yet: it is
+  ignored.
 
 Close the remaining objects when v2 leaves draft, not before.
 

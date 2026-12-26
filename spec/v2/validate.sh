@@ -84,9 +84,13 @@ done < <(find examples -name '*.yaml' | LC_ALL=C sort)
 [ "${#positives[@]}" -gt 0 ] || { echo "validate.sh: no positive fixtures" >&2; exit 2; }
 
 good="$(report "${positives[@]}")" || exit 2
-rejected="$(jq -r '.errors[].filename' <<<"$good"; unparsed "$good")"
+rejected="$(jq -r '.errors[].filename' <<<"$good")"
+broken="$(unparsed "$good")"
 for f in "${positives[@]}"; do
-  if listed "$f" "$rejected"; then
+  if listed "$f" "$broken"; then
+    echo "  BROKEN  $f (not readable YAML)"
+    fail=1
+  elif listed "$f" "$rejected"; then
     echo "  FAIL    $f (should have validated)"
     jq -r --arg f "$f" '.errors[] | select(.filename == $f) | (.best_deep_match // .)
       | "            \(.path): \(.message)"' <<<"$good"

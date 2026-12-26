@@ -660,6 +660,10 @@ during the incident" into an amount of money:
 - **`volume`** is a fallback estimate, for when the real decision count is
   not available. `peak_multiplier` defaults to 1.
 
+Write amounts as plain decimals (`1000`, not `1e3`): YAML 1.1 parsers read
+an exponent without a decimal point as text. A manifest that declares
+`outcomes` writes `decision_value` in full, even when its template has one.
+
 This block is not the `outcomes` judgment SLO type ([§5.4](#54-outcomes)).
 That one sets a target for how often decisions turn out well; this one says
 what they are worth. The schema permits it on any service type.
@@ -1457,7 +1461,8 @@ v2:
 → [`examples/migration/api-full-v2.yaml`](examples/migration/api-full-v2.yaml)
 
 `type: database` is carried by the entity ref kind (`resource:` rather
-than `component:`), and the schema refuses a leftover `type` key.
+than `component:`), and the schema refuses a leftover `type` key. It does
+not refuse a leftover `critical`, which is ignored: delete it.
 `critical: true` has no v2 field at all — express it
 as a `fallback`, which is an improvement in disguise: `critical: true`
 records how much you care, while `fail_closed` records what actually
