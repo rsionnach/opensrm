@@ -1,6 +1,6 @@
 # Full OpenSRM v2 ServiceManifest exercising every spec block:
 # owner, service, classical SLOs (OpenSLO), inline judgment SLOs,
-# reliability contracts, dependencies, and instrumentation.
+# reliability contracts, dependencies, instrumentation, and outcomes.
 apiVersion: opensrm.nthlayer.io/v2
 kind: ServiceManifest
 metadata:
@@ -106,3 +106,21 @@ spec:
     required_events:
       - type: "io.nthlayer.decision.v1"
         schema_ref: "nthlayer.decision"
+
+  # What a decision is worth, so an incident's cost can be estimated.
+  outcomes:
+    decision_value:
+      correct: 2.4
+      currency: EUR
+      false_positive:         # a good payment declined
+        cost: 35
+        category: friction
+      false_negative:         # a fraudulent payment authorised
+        cost: 180
+        category: financial_loss
+    revenue:
+      attribution: direct
+      signal: payment_revenue_total
+    volume:                   # used only when no decision count is observed
+      estimated_daily_decisions: 40000
+      peak_multiplier: 3

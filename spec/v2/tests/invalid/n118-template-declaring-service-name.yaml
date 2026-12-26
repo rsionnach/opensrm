@@ -1,0 +1,11 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A template MUST NOT declare `spec.service.name` (CORE §3.1): every
+# manifest extending it would become the same service.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifestTemplate
+metadata:
+  name: template-declaring-service-name
+spec:
+  service:
+    name: payment-api

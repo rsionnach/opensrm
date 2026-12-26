@@ -102,7 +102,7 @@ spec:
   owner:
     group: "group:default/sre-payments"
     escalation: "group:default/sre-on-call"
-    technical_contact: "user:default/jane.doe"
+    technical_contact: "user:default/jane.doe"    # `group` and `escalation` are group: references
 
   # Service identity
   service:
@@ -133,6 +133,10 @@ spec:
   # Instrumentation requirements (see §8)
   instrumentation:
     <see §8>
+
+  # What the service's decisions are worth (see §3.2)
+  outcomes:
+    <see §3.2>
 
   # Optional template references (see §9)
   template:
@@ -169,6 +173,33 @@ Type-conditional validation, restoring the v1 rule:
 `type` is not inheritable. A `ServiceManifestTemplate` MUST NOT declare `spec.service.type`, and an extending manifest MUST declare its own. Were a template permitted one, a template typed `ai-gate` carrying judgment SLOs and a manifest typed `worker` extending it would both validate alone, and the resolved manifest's verdict would depend on whose value an implementation kept — the same two files accepted by one conformant implementation and rejected by another.
 
 Because template resolution happens at load time rather than during schema validation, a template carrying `judgment_slo` or `judgment_threshold` could otherwise supply them to a manifest of any type. An implementation MUST therefore revalidate the fully resolved manifest, after template expansion, against the same rules (§9, §13).
+
+`name` is not inheritable either. A `ServiceManifestTemplate` MUST NOT declare `spec.service.name`, and an extending manifest MUST declare its own; an implementation MUST NOT fall back to `metadata.name`. The name identifies one service, and a template's would give every manifest extending it the same one.
+
+### 3.2 Outcomes
+
+`spec.outcomes` is optional. It declares what the service's decisions are worth, so that an implementation can estimate what an incident cost.
+
+```yaml
+outcomes:
+  decision_value:
+    correct: 2.4
+    currency: EUR
+    false_positive: { cost: 35, category: friction }
+    false_negative: { cost: 180, category: financial_loss }
+  revenue:
+    attribution: direct
+    signal: payment_revenue_total
+  volume:
+    estimated_daily_decisions: 40000
+    peak_multiplier: 3
+```
+
+- `decision_value` is REQUIRED when the block is present, with `correct` (the average value of one correct decision) and `currency` (an ISO 4217 alphabetic code). `false_positive` and `false_negative` are optional; each has a `cost` of zero or more and an optional `category`: `financial_loss`, `friction`, `compliance`, `reputational` or `operational`.
+- `revenue` is optional: `attribution` (`direct`, `indirect` or `supporting`) and `signal`, the backend-neutral identifier of the signal that measures it.
+- `volume` is optional: `estimated_daily_decisions` and `peak_multiplier` (default 1), both zero or more. It is a fallback. An implementation MUST prefer an observed decision count where it has one.
+
+An implementation MUST NOT report a failure cost the manifest does not declare as zero: the figure is unknown. The block is distinct from the `outcomes` judgment SLO type (§5.2.4).
 
 ## 4. Classical SLOs (via OpenSLO)
 
@@ -587,6 +618,8 @@ dependencies:
       description: "Proceed with reduced fraud confidence if fraud-detection unavailable"
 ```
 
+`service` is a `component:` or a `resource:` entity reference. A dependency has no `type` and no `criticality`: the reference kind carries the first, and `fallback` (§7.3) replaces the second.
+
 ### 7.1 Expectation divergence
 
 When observed reliability of a dependency diverges from its declared contract or from the caller's expectations, this is a correlation signal. An OpenSRM consumer that performs correlation analysis should flag at least:
@@ -841,3 +874,4 @@ The OpenSRM specification does not prescribe specific tooling. Readers looking f
 | 2-draft (A1 errata) | 2026-10-31 | [Addendum A1](OPENSRM-TELEMETRY-ADDENDUM-v2.md) errata applied: §2.4 and §5.3 name the A1 §4 events; §8 example `schema_ref: nthlayer.decision`; §11.2 and §11.3 superseded by A1; §13 SHOULD/MAY lists updated (the `nthlayer.decision.*` MAY becomes an A1 §10.2 MUST); §16.1 GenAI conventions URL. §5.5.6 E3 extended to judgment SLOs with no decision records; §5.5.5 defines ground-truth arrival as the outcome event's `Timestamp`; §5.2.5 defines the escalation resolution as an `nthlayer.outcome`. |
 | 2-draft (judgment SLO ownership) | 2026-12-15 | §5.1: a manifest's `judgment_slo` items are inline specs or `$ref`s to standalone documents, not embedded documents; a judgment SLO listed in a manifest belongs to the manifest's service, and an inline item's `service` is optional (opensrm-2027). §4.4 and §13 require the check. |
 | 2-draft (`$ref` items) | 2026-12-18 | §4.1, §5.1: a `$ref` item in `slo` or `judgment_slo` carries no other key, and an implementation rejects one that does; the schema's `Ref` now refuses other keys, and an inline item never carries `$ref` (opensrm-ku6i). §13 requires the check. |
+| 2-draft (v2 schema rulings) | 2026-12-26 | §3.1: `spec.service.name` is not inheritable and has no fallback. New §3.2 `outcomes`. §3, §7: `owner.group` and `owner.escalation` are `group:` references, `dependencies[].service` is `component:` or `resource:`, and a dependency has no `type` or `criticality` (opensrm-xktw.2, opensrm-vquh). |

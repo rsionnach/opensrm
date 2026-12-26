@@ -1,0 +1,17 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# `currency` is an ISO 4217 alphabetic code: three uppercase letters.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: outcomes-currency-not-iso-4217
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    name: payment-api
+    type: api
+  outcomes:
+    decision_value:
+      correct: 12.5
+      currency: euro

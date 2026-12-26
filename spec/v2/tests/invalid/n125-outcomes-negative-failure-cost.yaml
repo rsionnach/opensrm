@@ -1,0 +1,19 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A failure `cost` is an amount lost, written as a positive number.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: outcomes-negative-failure-cost
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    name: payment-api
+    type: api
+  outcomes:
+    decision_value:
+      correct: 12.5
+      currency: EUR
+      false_negative:
+        cost: -80

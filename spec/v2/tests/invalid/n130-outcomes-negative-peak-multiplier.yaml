@@ -1,0 +1,19 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A negative peak multiplier.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: outcomes-negative-peak-multiplier
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    name: payment-api
+    type: api
+  outcomes:
+    decision_value:
+      correct: 12.5
+      currency: EUR
+    volume:
+      peak_multiplier: -2

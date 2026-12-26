@@ -1,0 +1,11 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# v1's `spec.observability`, in a template: refused there as in a manifest,
+# or extending the template would bring it back.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifestTemplate
+metadata:
+  name: template-observability-block
+spec:
+  observability:
+    metrics: [http_requests_total]
