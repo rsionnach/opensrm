@@ -331,6 +331,11 @@ in its own file is independently useful to any tool that understands
 OpenSLO but has never heard of OpenSRM, and it keeps the manifest
 readable as a summary rather than a wall of objectives.
 
+**State the window.** An SLO without a `timeWindow` gets whatever default
+the tool applies. The inline examples in this guide leave it out to stay
+short; [`payment-availability.yaml`](examples/slos/payment-availability.yaml)
+shows one.
+
 **A `$ref` is a relative path, resolved from the manifest's own
 directory.** It may climb with `../`, but must stay inside the set of
 files the tool is given to load (its load root, by default the
