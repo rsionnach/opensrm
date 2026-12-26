@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   validates.
 
 ### Added (v2-draft)
+- **Addendum A2: incident context** (OPENSRM-INCIDENT-CONTEXT-ADDENDUM-v2.md,
+  opensrm-tko8.8), an informative draft. It defines the context item, its
+  kinds and the fixed rules that resolve them from a manifest when an alert
+  fires. No schema or normative change.
 - **`opensrm.nthlayer.io/latency-threshold` annotation** (OPENSRM-CORE-v2.md
   §4.2.1, opensrm-8jpp). An OpenSLO latency SLO declares its bound as a
   Duration greater than zero in this annotation, which also declares the SLO

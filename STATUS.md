@@ -17,6 +17,7 @@ Last updated: March 2026
 | **nthlayer-respond** | External repo | ✅ Implemented | Multi-agent incident response |
 | **Change Events** | `conventions/change-events/` | 📝 Drafted | OTel proposal |
 | **Decision Telemetry** | `conventions/decision-telemetry/`, `OPENSRM-TELEMETRY-ADDENDUM-v2.md` | 📝 Drafted | OTel proposal (`semantic-conventions-genai`); `nthlayer.` wire form in Addendum A1 |
+| **Incident Context** | `OPENSRM-INCIDENT-CONTEXT-ADDENDUM-v2.md` | 📝 Drafted | Addendum A2, informative: context items resolved from the manifest by fixed rules |
 
 **Legend:**
 - ✅ Stable / Implemented
