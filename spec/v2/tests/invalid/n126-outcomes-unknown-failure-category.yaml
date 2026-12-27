@@ -1,0 +1,20 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# `category` is a closed list (CORE §3.2).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: outcomes-unknown-failure-category
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    name: payment-api
+    type: api
+  outcomes:
+    decision_value:
+      correct: 12.5
+      currency: EUR
+      false_positive:
+        cost: 80
+        category: annoyance

@@ -1,0 +1,15 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# `owner.escalation` names a person. It is the rota to wake, a `group:`
+# reference (AUTHORING §4.1); `technical_contact` is where a person goes.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: owner-escalation-not-a-group
+spec:
+  owner:
+    group: "group:default/payments"
+    escalation: "user:default/jane.doe"
+  service:
+    name: payment-api
+    type: api

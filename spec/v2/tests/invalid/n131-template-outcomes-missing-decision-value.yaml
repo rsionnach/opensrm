@@ -1,0 +1,9 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A template may carry `outcomes`, to the same shape as a manifest.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifestTemplate
+metadata:
+  name: template-outcomes-missing-decision-value
+spec:
+  outcomes: {}

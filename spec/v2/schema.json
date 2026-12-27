@@ -52,6 +52,14 @@
       "pattern": "^[a-z][a-z0-9]*:[a-z0-9][a-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$",
       "description": "Backstage-style entity reference: <kind>:<namespace>/<name> (e.g. group:default/sre-payments)"
     },
+    "GroupRef": {
+      "description": "An EntityRef of kind `group`. Ownership and escalation go to a group, never to a person or a component (opensrm-xktw).",
+      "allOf": [{ "$ref": "#/definitions/EntityRef" }, { "pattern": "^group:" }]
+    },
+    "DependencyRef": {
+      "description": "An EntityRef of kind `component` (a service) or `resource` (a database, cache or queue): the two kinds a service can depend on (opensrm-xktw).",
+      "allOf": [{ "$ref": "#/definitions/EntityRef" }, { "pattern": "^(component|resource):" }]
+    },
     "StringMap": {
       "type": "object",
       "additionalProperties": { "type": "string" }
@@ -149,6 +157,8 @@
               "items": { "$ref": "#/definitions/Dependency" }
             },
             "instrumentation": { "$ref": "#/definitions/Instrumentation" },
+            "outcomes": { "$ref": "#/definitions/Outcomes" },
+            "observability": { "not": {}, "description": "v1's block. `instrumentation` replaces its metrics; the rest has no v2 field (AUTHORING.md §7.6). Rejected so a v1 leftover fails instead of being silently ignored." },
             "template": { "$ref": "#/definitions/TemplateExtension" }
           }
         }
@@ -158,8 +168,8 @@
       "type": "object",
       "required": ["group"],
       "properties": {
-        "group": { "$ref": "#/definitions/EntityRef" },
-        "escalation": { "$ref": "#/definitions/EntityRef" },
+        "group": { "$ref": "#/definitions/GroupRef" },
+        "escalation": { "$ref": "#/definitions/GroupRef" },
         "technical_contact": { "$ref": "#/definitions/EntityRef" }
       }
     },
@@ -174,9 +184,9 @@
     },
     "TemplateServiceIdentity": {
       "type": "object",
-      "description": "Service identity within a ServiceManifestTemplate. Nothing is required — a template supplies defaults, and the extending manifest supplies the identity. Manifests use ServiceIdentity, which requires `name` and `type`. `type` is not inheritable: a template MUST NOT declare one, so that a template's type can never contradict the type of a manifest extending it.",
+      "description": "Service identity within a ServiceManifestTemplate. Nothing is required — a template supplies defaults, and the extending manifest supplies the identity. Manifests use ServiceIdentity, which requires `name` and `type`. Neither is inheritable, and a template MUST NOT declare either: a template's type could contradict the type of a manifest extending it, and a template's name would give every manifest extending it the same service name.",
       "properties": {
-        "name": { "type": "string" },
+        "name": false,
         "type": false,
         "description": { "type": "string" }
       }
@@ -643,7 +653,9 @@
       "type": "object",
       "required": ["service"],
       "properties": {
-        "service": { "$ref": "#/definitions/EntityRef" },
+        "service": { "$ref": "#/definitions/DependencyRef" },
+        "type": { "not": {}, "description": "v1's dependency type. The kind of the `service` reference replaces it (AUTHORING.md §7.5). Rejected so a v1 leftover fails instead of being silently ignored." },
+        "criticality": { "not": {}, "description": "v2 has no criticality key; `fallback` says what happens when the dependency fails (OPENSRM-CORE-v2.md §7). Rejected so it fails instead of being silently ignored." },
         "contract_ref": { "type": "string" },
         "expected_availability": { "$ref": "#/definitions/Ratio" },
         "expected_latency_p99": { "$ref": "#/definitions/Duration" },
@@ -710,6 +722,46 @@
         }
       }
     },
+    "Outcomes": {
+      "type": "object",
+      "required": ["decision_value"],
+      "description": "What the service's decisions are worth, so that an incident's cost can be estimated (OPENSRM-CORE-v2.md §3.2). Not the `outcomes` judgment SLO type.",
+      "properties": {
+        "decision_value": {
+          "type": "object",
+          "required": ["correct", "currency"],
+          "properties": {
+            "correct": { "type": "number", "description": "Average value of one correct decision, in `currency`" },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 alphabetic code; only its shape is checked here" },
+            "false_positive": { "$ref": "#/definitions/FailureCost" },
+            "false_negative": { "$ref": "#/definitions/FailureCost" }
+          }
+        },
+        "revenue": {
+          "type": "object",
+          "properties": {
+            "attribution": { "enum": ["direct", "indirect", "supporting"] },
+            "signal": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "description": "Backend-neutral name of the revenue signal" }
+          }
+        },
+        "volume": {
+          "type": "object",
+          "description": "Fallback decision volume, used only where no observed decision count is available",
+          "properties": {
+            "estimated_daily_decisions": { "type": "number", "minimum": 0 },
+            "peak_multiplier": { "type": "number", "minimum": 0, "default": 1 }
+          }
+        }
+      }
+    },
+    "FailureCost": {
+      "type": "object",
+      "required": ["cost"],
+      "properties": {
+        "cost": { "type": "number", "minimum": 0, "description": "Cost of one wrong decision of this kind, in `decision_value.currency`" },
+        "category": { "enum": ["financial_loss", "friction", "compliance", "reputational", "operational"] }
+      }
+    },
     "TemplateExtension": {
       "type": "object",
       "required": ["extends"],
@@ -736,7 +788,9 @@
             "judgment_threshold": { "type": "array", "items": { "$ref": "#/definitions/JudgmentThresholdSpec" } },
             "contracts": { "type": "array", "items": { "$ref": "#/definitions/Contract" } },
             "dependencies": { "type": "array", "items": { "$ref": "#/definitions/Dependency" } },
-            "instrumentation": { "$ref": "#/definitions/Instrumentation" }
+            "instrumentation": { "$ref": "#/definitions/Instrumentation" },
+            "outcomes": { "$ref": "#/definitions/Outcomes" },
+            "observability": { "not": {}, "description": "Rejected as in ServiceManifest." }
           }
         }
       }

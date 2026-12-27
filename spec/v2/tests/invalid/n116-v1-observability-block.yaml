@@ -1,0 +1,17 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# v1's `spec.observability`. `instrumentation` replaces its metrics and the
+# rest has no v2 field (AUTHORING §7.6).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: v1-observability-block
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    name: payment-api
+    type: api
+  observability:
+    metrics:
+      required: [http_server_requests_total]

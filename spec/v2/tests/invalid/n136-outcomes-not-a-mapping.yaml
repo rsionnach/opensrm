@@ -1,0 +1,14 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# `outcomes` is a mapping (CORE §3.2), not an amount.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: outcomes-not-a-mapping
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    name: payment-api
+    type: api
+  outcomes: 2.4

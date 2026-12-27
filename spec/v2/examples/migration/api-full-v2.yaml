@@ -48,7 +48,8 @@ spec:
   # v1: spec.slos, a bespoke block keyed by SLO kind.
   # v2: OpenSLO v1 documents. This is the largest mechanical change in
   # the migration and the one a tool can do for you — v1 SLO syntax maps
-  # 1:1 (OPENSRM-CORE-v2.md §12 step 1).
+  # 1:1 (OPENSRM-CORE-v2.md §12 step 1). Carry each `window` over as a
+  # `timeWindow`: leave it out and a tool applies its own default.
   slo:
     - apiVersion: openslo/v1
       kind: SLO
@@ -56,6 +57,9 @@ spec:
         name: payment-api-availability
       spec:
         service: payment-api
+        timeWindow:
+          - duration: 30d
+            isRolling: true
         objectives:
           - displayName: "99.95% availability over 30 days"
             target: 0.9995
@@ -67,6 +71,9 @@ spec:
           opensrm.nthlayer.io/latency-threshold: "200ms"
       spec:
         service: payment-api
+        timeWindow:
+          - duration: 30d
+            isRolling: true
         objectives:
           - displayName: "99% of requests under 200ms p99 over 30 days"
             target: 0.99
@@ -76,6 +83,9 @@ spec:
         name: payment-api-error-rate
       spec:
         service: payment-api
+        timeWindow:
+          - duration: 7d
+            isRolling: true
         objectives:
           - displayName: "Error rate under 0.1% over 7 days"
             target: 0.999
@@ -85,6 +95,9 @@ spec:
         name: payment-api-throughput
       spec:
         service: payment-api
+        timeWindow:
+          - duration: 1h
+            isRolling: true
         objectives:
           - displayName: "Sustains 1000 rps over a 1 hour window"
             target: 0.99

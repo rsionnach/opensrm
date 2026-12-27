@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed — BREAKING (v2-draft)
+- **Reference kinds** (OPENSRM-CORE-v2.md §3, §7, opensrm-xktw.2).
+  `owner.group` and `owner.escalation` must be `group:` references, and
+  `dependencies[].service` a `component:` or `resource:` reference. Any
+  entity kind validated before. Negative fixtures n111-n113 and n137.
+- **Keys v2 replaced are refused by name** (opensrm-vquh):
+  `spec.observability`, and `type` and `criticality` on a dependency. They
+  validated and were ignored before. Negative fixtures n114-n117.
+- **`spec.service.name` is not inheritable** (OPENSRM-CORE-v2.md §3.1,
+  opensrm-xktw.2). A `ServiceManifestTemplate` may not declare it. Negative
+  fixtures n118-n119.
 - **A `$ref` item carries no other key** (OPENSRM-CORE-v2.md §4.1, §5.1, §13,
   opensrm-ku6i). A `$ref` item in `slo` or `judgment_slo` that carries any
   other key, such as a sibling `metadata.annotations` block, is rejected
@@ -22,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   opensrm-tko8.8), an informative draft. It defines the context item, its
   kinds and the fixed rules that resolve them from a manifest when an alert
   fires. No schema or normative change.
+- **`spec.outcomes`** (OPENSRM-CORE-v2.md §3.2, opensrm-xktw.2). Optional:
+  what a service's decisions are worth, for estimating an incident's cost.
+  Negative fixtures n120-n136.
+- **Rejection reasons are checked** (opensrm-vquh). `spec/v2/validate.sh`
+  compares why each negative fixture is rejected with
+  `tests/invalid/expected-errors.txt`, and runs in CI.
 - **`opensrm.nthlayer.io/latency-threshold` annotation** (OPENSRM-CORE-v2.md
   §4.2.1, opensrm-8jpp). An OpenSLO latency SLO declares its bound as a
   Duration greater than zero in this annotation, which also declares the SLO

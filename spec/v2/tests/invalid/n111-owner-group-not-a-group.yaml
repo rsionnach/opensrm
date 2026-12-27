@@ -1,0 +1,14 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# `owner.group` is a well-formed entity reference of the wrong kind: a
+# person, not a group (AUTHORING §4.1).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: owner-group-not-a-group
+spec:
+  owner:
+    group: "user:default/jane.doe"
+  service:
+    name: payment-api
+    type: api

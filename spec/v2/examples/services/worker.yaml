@@ -46,7 +46,7 @@ spec:
         service: invoice-reconciler
         indicator:
           metadata:
-            name: reconciliation-jobs-succeeded
+            name: reconciliation-jobs-success-ratio
           spec:
             ratioMetric:
               good:
@@ -72,8 +72,8 @@ spec:
       spec:
         service: invoice-reconciler
         # Good events are the jobs in the histogram's 900-second bucket:
-        # those that finished within 15 minutes. The histogram is observed
-        # from enqueue to completion, so queue time counts. Prometheus
+        # those that finished within 15 minutes of enqueue (what the
+        # histogram observes is stated under `instrumentation`). Prometheus
         # writes a bucket's bound as a float, hence `le="900.0"`.
         indicator:
           metadata:
@@ -114,6 +114,7 @@ spec:
       - name: reconciliation_jobs_total
         type: counter
         labels: [outcome, trigger]
+      # Observed from enqueue to completion, so queue time counts.
       - name: reconciliation_job_duration_seconds
         type: histogram
         labels: [trigger]
