@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   validates.
 
 ### Added (v2-draft)
+- **Addendum A2: incident context** (OPENSRM-INCIDENT-CONTEXT-ADDENDUM-v2.md,
+  opensrm-tko8.8), an informative draft. It defines the context item, its
+  kinds and the fixed rules that resolve them from a manifest when an alert
+  fires. No schema or normative change.
 - **`spec.outcomes`** (OPENSRM-CORE-v2.md §3.2, opensrm-xktw.2). Optional:
   what a service's decisions are worth, for estimating an incident's cost.
   Negative fixtures n120-n136.
