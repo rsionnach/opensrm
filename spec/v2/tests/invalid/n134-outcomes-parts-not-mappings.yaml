@@ -1,0 +1,21 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A failure cost, `revenue` and `volume` are mappings (CORE §3.2). Written as
+# a bare value, each would skip every rule inside it: one error each.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: outcomes-parts-not-mappings
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    name: payment-api
+    type: api
+  outcomes:
+    decision_value:
+      correct: 2.4
+      currency: EUR
+      false_positive: 35
+    revenue: direct
+    volume: 40000

@@ -16,7 +16,7 @@ validator; that covers the format.
 - `schema.json` — three document kinds, discriminated on `kind`:
   - **`ServiceManifest`** — the Backstage-style `apiVersion/kind/metadata/spec`
     envelope: `owner`, `service`, classical `slo`, `judgment_slo`, `contracts`,
-    `dependencies`, `instrumentation`, `template`.
+    `dependencies`, `instrumentation`, `outcomes`, `template`.
   - **`JudgmentSLO`** — a standalone judgment-SLO document. `spec.judgment_type`
     selects one of the **eight** standard types, each with its own required
     `measurement`/`sampling`/`probe`/`target` shape:
@@ -26,7 +26,9 @@ validator; that covers the format.
 
 Conventions enforced: ratios are `0.0–1.0` (not percentages); durations match
 `^[0-9]+(ms|s|m|h|d|w)$`; throughput matches `^[0-9]+rps$`; owner/dependency
-references use Backstage `<kind>:<namespace>/<name>` form;
+references use Backstage `<kind>:<namespace>/<name>` form, where
+`owner.group` and `owner.escalation` are `group:` references and a
+dependency is a `component:` or a `resource:`;
 `spec.service.type` is required and is one of `api`, `worker`, `stream`,
 `ai-gate`, `batch`, `database` or an implementation-defined
 `^x-[a-z][a-z0-9-]*$`.
@@ -37,13 +39,32 @@ One cross-field rule is enforced: `judgment_slo` is rejected on any type but
 the other way: an `ai-gate` need not declare judgment SLOs, and nothing
 infers the type from their presence. A `ServiceManifestTemplate` is
 validated by its own definition, so the rule never reaches one — a template
-may not declare a `type`, but it may still carry `judgment_slo`, so
+may not declare a `name` or a `type`, but it may still carry `judgment_slo`, so
 revalidate after expansion (spec §13).
 
 **Out of scope (per spec §4.4):** embedded classical SLOs under `slo` are
 OpenSLO v1 documents and are validated against the OpenSLO schema separately,
 not here — this schema only checks they are a `$ref` alone (no other key,
 spec §4.1) or an OpenSLO-shaped object.
+
+### Unknown keys
+
+The schema leaves most objects open: a key it does not define validates and
+means nothing. That is deliberate while v2 is a draft, so a manifest can
+carry a key ahead of the schema. The cost is that a misspelled **optional**
+key passes silently (a misspelled required one is caught as missing). The
+exceptions are chosen one at a time:
+
+- **Closed objects**, where an ignored key would mean a limit nobody
+  enforces: each `judgment_threshold` entry and the objects inside it, and a
+  `$ref` item.
+- **Keys refused by name**, where a v1 or early v2 key has a known
+  replacement: `spec.observability`, a dependency's `type` and
+  `criticality`, and the `judgment_threshold` keys carried over from
+  `judgment_slo`. A dependency's v1 `critical` is not refused yet: it is
+  ignored.
+
+Close the remaining objects when v2 leaves draft, not before.
 
 ## Layout
 
@@ -69,6 +90,7 @@ spec/v2/
 │   ├── template-extension.yaml # a manifest extending that template
 │   └── x-service-type.yaml     # an implementation-specific `x-` service type
 └── tests/invalid/              # negative fixtures that MUST be rejected
+    ├── expected-errors.txt     # why each one is rejected (validate.sh --update)
     └── slos/                   # ones the OpenSLO skip must not let through
 ```
 
@@ -78,6 +100,11 @@ spec/v2/
 # validate one manifest
 uvx check-jsonschema --schemafile spec/v2/schema.json path/to/manifest.yaml
 
-# run the full fixture suite (positives validate, negatives are rejected)
+# run the full fixture suite (positives validate, negatives are rejected for
+# the recorded reasons); CI runs it too. Needs uvx and jq.
 bash spec/v2/validate.sh
+
+# after adding a negative fixture or changing the schema: rewrite the recorded
+# reasons, then read the diff
+bash spec/v2/validate.sh --update
 ```

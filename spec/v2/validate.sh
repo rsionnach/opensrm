@@ -6,21 +6,34 @@
 #      OpenSLO documents a manifest $refs: a file in a slos/ directory whose
 #      first document has apiVersion openslo/... and kind SLO. Those are
 #      OpenSLO's format, not this schema's, and are listed as skipped;
-#   2. every file under tests/invalid/ is REJECTED (negative fixtures) —
-#      proving the schema actually catches errors rather than rubber-stamping.
+#   2. every file under tests/invalid/ is REJECTED (negative fixtures), for
+#      the reasons tests/invalid/expected-errors.txt records: the path and
+#      message of each schema error. A fixture that is still rejected, but for
+#      another reason, no longer tests its rule.
 #
-# Requires `check-jsonschema` (run via `uvx check-jsonschema` if not installed).
-# Usage: bash spec/v2/validate.sh
+# After adding a negative fixture or changing the schema, rewrite the expected
+# errors and READ THE DIFF: a fixture's lines must include the reason its header
+# gives. Where a value may take one of several forms (oneOf, anyOf), there is a
+# line for each form it fails, so the others say why it is not that form.
+#
+#   bash spec/v2/validate.sh            # check
+#   bash spec/v2/validate.sh --update   # rewrite expected-errors.txt, then check
+#
+# Requires `uvx` and `jq`. The validator is pinned, because the expected errors
+# are its messages.
 set -uo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-schema="$here/schema.json"
+cd "$here" || exit 2
+expected="tests/invalid/expected-errors.txt"
+cjs=(uvx --quiet --with jsonschema==4.26.0 check-jsonschema@0.40.0)
 
-if command -v check-jsonschema >/dev/null 2>&1; then
-  cjs=(check-jsonschema)
-else
-  cjs=(uvx --quiet check-jsonschema)
-fi
+update=0
+case "${1:-}" in
+  "") ;;
+  --update) update=1 ;;
+  *) echo "usage: validate.sh [--update]" >&2; exit 2 ;;
+esac
 
 fail=0
 
@@ -40,30 +53,95 @@ is_openslo_slo() {
     && grep -qE '^kind:[[:space:]]*"?SLO"?[[:space:]]*$' <<<"$first_doc"
 }
 
+# report FILE...: the validator's JSON report on the files. It exits 1 when a
+# file is invalid, so what proves it ran is the report, not the exit code.
+report() {
+  local out
+  out="$("${cjs[@]}" -v -o json --schemafile schema.json "$@")"
+  if ! jq -e 'has("status") and has("errors")' >/dev/null 2>&1 <<<"$out"; then
+    echo "validate.sh: the validator gave no report (are uvx and jq installed?)" >&2
+    return 1
+  fi
+  printf '%s\n' "$out"
+}
+
+# unparsed REPORT: the files that are not readable YAML. A clean report has no
+# parse_errors key.
+unparsed() { jq -r '.parse_errors // [] | .[].filename' <<<"$1"; }
+
+# listed NAME LINES: NAME is one of the newline-separated LINES.
+listed() { grep -qxF -- "$1" <<<"$2"; }
+
 echo "== positive fixtures (must validate) =="
+positives=()
 while IFS= read -r f; do
   if is_openslo_slo "$f"; then
-    echo "  skip    ${f#"$here/"} (OpenSLO document)"
-  elif "${cjs[@]}" --schemafile "$schema" "$f" >/dev/null 2>&1; then
-    echo "  ok      ${f#"$here/"}"
+    echo "  skip    $f (OpenSLO document)"
   else
-    echo "  FAIL    ${f#"$here/"} (should have validated)"
-    fail=1
+    positives+=("$f")
   fi
-done < <(find "$here/examples" -name '*.yaml' | sort)
+done < <(find examples -name '*.yaml' | LC_ALL=C sort)
+[ "${#positives[@]}" -gt 0 ] || { echo "validate.sh: no positive fixtures" >&2; exit 2; }
+
+good="$(report "${positives[@]}")" || exit 2
+rejected="$(jq -r '.errors[].filename' <<<"$good")"
+broken="$(unparsed "$good")"
+for f in "${positives[@]}"; do
+  if listed "$f" "$broken"; then
+    echo "  BROKEN  $f (not readable YAML)"
+    fail=1
+  elif listed "$f" "$rejected"; then
+    echo "  FAIL    $f (should have validated)"
+    jq -r --arg f "$f" '.errors[] | select(.filename == $f) | (.best_deep_match // .)
+      | "            \(.path): \(.message)"' <<<"$good"
+    fail=1
+  else
+    echo "  ok      $f"
+  fi
+done
 
 echo "== negative fixtures (must be rejected) =="
-while IFS= read -r f; do
+negatives=()
+while IFS= read -r f; do negatives+=("$f"); done \
+  < <(find tests/invalid -name '*.yaml' | LC_ALL=C sort)
+[ "${#negatives[@]}" -gt 0 ] || { echo "validate.sh: no negative fixtures" >&2; exit 2; }
+
+bad="$(report "${negatives[@]}")" || exit 2
+rejected="$(jq -r '.errors[].filename' <<<"$bad")"
+broken="$(unparsed "$bad")"
+for f in "${negatives[@]}"; do
   if is_openslo_slo "$f"; then
-    echo "  LEAK    ${f#"$here/"} (skipped as an OpenSLO document)"
+    echo "  LEAK    $f (skipped as an OpenSLO document)"
     fail=1
-  elif "${cjs[@]}" --schemafile "$schema" "$f" >/dev/null 2>&1; then
-    echo "  LEAK    ${f#"$here/"} (should have been rejected)"
+  elif listed "$f" "$broken"; then
+    echo "  BROKEN  $f (not readable YAML, so the schema never saw it)"
     fail=1
+  elif listed "$f" "$rejected"; then
+    echo "  caught  $f"
   else
-    echo "  caught  ${f#"$here/"}"
+    echo "  LEAK    $f (should have been rejected)"
+    fail=1
   fi
-done < <(find "$here/tests/invalid" -name '*.yaml' | sort)
+done
+
+echo "== reasons for rejection =="
+# One line per error: file, path, message. For a oneOf or anyOf, one line per
+# branch error: the outer message only says that no branch matched, and the
+# validator's single "best" one can be the wrong branch's.
+actual="$(jq -r '.errors[] | . as $e | (if .has_sub_errors then .sub_errors[] else . end)
+  | [($e.filename | ltrimstr("tests/invalid/")), .path, .message] | join(" | ")' <<<"$bad" \
+  | LC_ALL=C sort)"
+if [ "$update" -eq 1 ]; then
+  printf '%s\n' "$actual" > "$expected" || exit 2
+  echo "  wrote   $expected (read its diff)"
+fi
+if diff -u --label expected --label actual "$expected" - <<<"$actual"; then
+  echo "  ok      $expected"
+else
+  echo "  FAIL    the reasons differ from $expected; if that is intended,"
+  echo "          run validate.sh --update and read the diff"
+  fail=1
+fi
 
 if [ "$fail" -eq 0 ]; then
   echo "== all v2 schema fixtures behaved as expected =="

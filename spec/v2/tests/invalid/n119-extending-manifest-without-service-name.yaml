@@ -1,0 +1,15 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# A manifest that extends a template still declares its own service name
+# (CORE §3.1): it is never inherited, nor taken from `metadata.name`.
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: extending-manifest-without-service-name
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    type: api
+  template:
+    extends: "template:default/payment-services-base"

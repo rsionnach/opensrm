@@ -51,6 +51,18 @@ jobs:
         with:
           manifest: 'examples/*.yaml'
 
+  validate-v2:
+    name: Validate v2 Schema Fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Check the v2 examples and negative fixtures
+        run: bash spec/v2/validate.sh
+
   validate-strict:
     name: Validate Examples (Strict Mode)
     runs-on: ubuntu-latest

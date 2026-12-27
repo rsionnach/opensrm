@@ -150,6 +150,21 @@ work completed, and in time:
         name: reconciliation-success-rate
       spec:
         service: invoice-reconciler
+        indicator:
+          metadata:
+            name: reconciliation-jobs-success-ratio
+          spec:
+            ratioMetric:
+              good:
+                metricSource:
+                  type: Prometheus
+                  spec:
+                    query: sum(rate(reconciliation_jobs_total{outcome="success"}[5m]))
+              total:
+                metricSource:
+                  type: Prometheus
+                  spec:
+                    query: sum(rate(reconciliation_jobs_total[5m]))
         objectives:
           - displayName: "99.5% of reconciliation jobs complete without error"
             target: 0.995
@@ -261,7 +276,9 @@ rejected; use `group:default/payments`.
 Only `group` is required. `escalation` is the rota to wake, which is
 usually a different group from the one that owns the code, and
 `technical_contact` is a named human for questions that are not
-incidents.
+incidents. `group` and `escalation` must be `group:` references; the
+schema rejects any other kind there. `technical_contact` may be any kind,
+usually `user:`.
 
 There is no field here for Slack channels, PagerDuty IDs, runbook URLs
 or email. v1 had them; v2 does not. Put them in `metadata.annotations`,
@@ -280,7 +297,9 @@ convention.
 → [`examples/services/api.yaml`](examples/services/api.yaml)
 
 `name` and `type` are required; `description` is not. For `type`, see
-[§3.1](#31-the-type-field). Spend a moment on `description`:
+[§3.1](#31-the-type-field). `name` is always written here: it is not taken
+from `metadata.name`, and a template cannot supply it
+([§4.9](#49-template--shared-defaults)). Spend a moment on `description`:
 write what the service *does for whom*, not what it is built from. It is
 the string a human sees when your service appears as somebody else's
 dependency, and "Go service backed by Postgres" tells them nothing about
@@ -311,6 +330,11 @@ Prefer `$ref` once you have more than two or three. An OpenSLO document
 in its own file is independently useful to any tool that understands
 OpenSLO but has never heard of OpenSRM, and it keeps the manifest
 readable as a summary rather than a wall of objectives.
+
+**State the window.** An SLO without a `timeWindow` gets whatever default
+the tool applies. The inline examples in this guide leave it out to stay
+short; [`payment-availability.yaml`](examples/slos/payment-availability.yaml)
+shows one.
 
 **A `$ref` is a relative path, resolved from the manifest's own
 directory.** It may climb with `../`, but must stay inside the set of
@@ -483,6 +507,10 @@ surface the divergence before it becomes an incident.
 
 → [`examples/services/api.yaml`](examples/services/api.yaml)
 
+`service` is a `component:` reference for another service, or a
+`resource:` reference for a database, cache or queue. The schema rejects
+any other kind.
+
 **There is no `critical:` flag in v2.** v1 had one. Express criticality
 through `fallback` instead — it says what actually happens when the
 dependency fails, which is both more useful and harder to write
@@ -574,6 +602,11 @@ Resolution happens at load time and produces a fully expanded manifest.
 template — which is a deliberate bound on resolution complexity, not an
 oversight.
 
+A template cannot supply the service's identity: it may not declare
+`service.name` or `service.type`, and every manifest that extends it
+declares both. A name in a template would give every service that extends
+it the same name (CORE §3.1).
+
 A template can carry judgment SLOs for every service that extends it: write
 them inline and leave out `service`, so each belongs to the extending
 manifest's service. A `$ref` to a standalone `kind: JudgmentSLO` document
@@ -593,6 +626,52 @@ Two warnings, because both of these fail late rather than at validation:
   specified, and a misspelled key silently does nothing. Until it is
   specified, treat `overrides` as the least safe block in the format and
   check any expansion by hand.
+
+### 4.10 `outcomes` — what a decision is worth
+
+Optional. It gives a tool the figures to turn "1,200 wrong decisions
+during the incident" into an amount of money:
+
+```yaml
+  outcomes:
+    decision_value:
+      correct: 2.4
+      currency: EUR
+      false_positive:         # a good payment declined
+        cost: 35
+        category: friction
+      false_negative:         # a fraudulent payment authorised
+        cost: 180
+        category: financial_loss
+    revenue:
+      attribution: direct
+      signal: payment_revenue_total
+    volume:                   # used only when no decision count is observed
+      estimated_daily_decisions: 40000
+      peak_multiplier: 3
+```
+
+→ [`examples/service-manifest-full.yaml`](examples/service-manifest-full.yaml)
+
+- **`decision_value`** is required once the block is there, with `correct`
+  (the average value of one correct decision) and `currency` (a
+  three-letter ISO 4217 code). Each failure cost is optional, and so is its
+  `category`: `financial_loss`, `friction`, `compliance`, `reputational` or
+  `operational`. Leave out a failure cost you do not know. A tool then
+  reports no figure for it, which is more honest than a zero.
+- **`revenue`** says how the service relates to revenue (`attribution`:
+  `direct`, `indirect` or `supporting`) and names the `signal` that measures
+  it: an identifier, not a query.
+- **`volume`** is a fallback estimate, for when the real decision count is
+  not available. `peak_multiplier` defaults to 1.
+
+Write amounts as plain decimals (`1000`, not `1e3`): YAML 1.1 parsers read
+an exponent without a decimal point as text. A manifest that declares
+`outcomes` writes `decision_value` in full, even when its template has one.
+
+This block is not the `outcomes` judgment SLO type ([§5.4](#54-outcomes)).
+That one sets a target for how often decisions turn out well; this one says
+what they are worth. The schema permits it on any service type.
 
 ## 5. The five judgment SLO types
 
@@ -1136,11 +1215,11 @@ over-read:
 - **Unknown keys are not rejected.** The schema does not set
   `additionalProperties: false` on `spec`, so a typo like `judgement_slo`
   or `contract` (singular, v1 habit) is silently ignored rather than
-  flagged. Your block simply does nothing. This looseness is a known gap
-  in the draft schema, tracked internally as `opensrm-vquh`. The
-  exception is `judgment_threshold`: each entry, and its `measurement`,
-  `probe` and `outcome_signal` objects, is closed, so an unknown key
-  there *is* an error (CORE §5.5). The schema checks this only for entries
+  flagged. Your block simply does nothing. This is deliberate while v2 is
+  a draft. The exceptions, closed objects such as a `judgment_threshold`
+  entry and a few v1 keys refused by name, are listed in the
+  [README](README.md#unknown-keys). For `judgment_threshold` the schema
+  checks only entries
   declared under `judgment_threshold` itself: `template.overrides` is not
   validated at all, so an entry appended through
   `overrides.judgment_threshold` is checked by your implementation, not by
@@ -1283,12 +1362,19 @@ v2:
         name: payment-api-availability
       spec:
         service: payment-api
+        timeWindow:
+          - duration: 30d
+            isRolling: true
         objectives:
           - displayName: "99.95% availability over 30 days"
             target: 0.9995
 ```
 
 → [`examples/migration/api-full-v2.yaml`](examples/migration/api-full-v2.yaml)
+
+Carry each v1 `window` over as a `timeWindow`. An SLO without one states no
+window, so a tool applies its own default, and a 7-day error-rate SLO
+quietly becomes something else.
 
 A v1 latency SLO's percentile bounds (`p99: 200ms`) become one
 `opensrm.nthlayer.io/latency-threshold` annotation ([§4.3](#43-slo--classical-slos)). It holds a
@@ -1376,7 +1462,9 @@ v2:
 → [`examples/migration/api-full-v2.yaml`](examples/migration/api-full-v2.yaml)
 
 `type: database` is carried by the entity ref kind (`resource:` rather
-than `component:`). `critical: true` has no v2 field at all — express it
+than `component:`), and the schema refuses a leftover `type` key. It does
+not refuse a leftover `critical`, which is ignored: delete it.
+`critical: true` has no v2 field at all — express it
 as a `fallback`, which is an improvement in disguise: `critical: true`
 records how much you care, while `fail_closed` records what actually
 happens. The latter is what a blast-radius calculation needs.
@@ -1440,7 +1528,8 @@ uvx check-jsonschema --schemafile spec/v2/schema.json path/to/manifest.yaml
 ```
 
 Run the whole fixture suite — every file under `examples/` must
-validate, and every file under `tests/invalid/` must be rejected:
+validate, and every file under `tests/invalid/` must be rejected for the
+reason recorded in `tests/invalid/expected-errors.txt`:
 
 ```bash
 bash spec/v2/validate.sh
@@ -1449,7 +1538,14 @@ bash spec/v2/validate.sh
 The negative half matters as much as the positive half. It is what
 stops the schema from degrading into one that rubber-stamps anything.
 If you add a constraint, add a fixture under `tests/invalid/` that
-proves the constraint bites.
+proves the constraint bites, then run `validate.sh --update` and read the
+diff: the fixture's new lines must include the reason you wrote it for.
+(Where a value may take one of several forms, such as a `$ref` or an inline
+document, there is a line for each form it fails.)
+
+**Reading a refusal.** `... should not be valid under {}` means the key is
+refused by name, whatever its value. Its `description` in `schema.json` says
+what replaces it.
 
 **What green means.** Your manifest is well-formed: the envelope is
 right, required fields are present, ratios are in range, durations and
@@ -1462,7 +1558,4 @@ approval. In particular a green run does not tell you that a key is
 spelled right, that your OpenSLO bodies are valid, that a `$ref`
 resolves, or that any target is a sensible number.
 
-`validate.sh` is not yet wired into CI. Until it is, run it yourself
-before committing a manifest change. That wiring, and the schema
-hardening noted in [§6.6](#66-what-the-schema-does-not-check), are
-tracked internally as `opensrm-vquh`.
+CI runs `validate.sh` on every pull request to this repository.
