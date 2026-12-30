@@ -232,10 +232,11 @@ that may declare them, so a decision service of your own takes
 
 → [`examples/x-service-type.yaml`](examples/x-service-type.yaml)
 
-Two things follow from the rule being about the `judgment_slo` **key**
-rather than its contents. An empty `judgment_slo: []` on a non-`ai-gate`
-manifest is rejected just as a populated one is — if your tooling emits
-empty collections by default, omit the key. And a
+The same rule covers `judgment_threshold` (CORE §3.1). Two things follow
+from its being about the **key** rather than its contents. An empty
+`judgment_slo: []` or `judgment_threshold: []` on a non-`ai-gate` manifest
+is rejected just as a populated one is — if your tooling emits empty
+collections by default, omit the key. And a
 `ServiceManifestTemplate` may not declare a `type` at all: it is not
 inheritable, every manifest declares its own, and a template that tries is
 rejected.
@@ -1284,6 +1285,7 @@ Both files are real, and the v2 result is in the validated fixture set.
 | `spec.observability.metrics` | `spec.instrumentation` | Reshaped, stricter |
 | `spec.notifications` | Per-contract / per-judgment-SLO | **No equivalent** |
 | `spec.observability.dashboards` / `.alerts` | — | **No equivalent** |
+| `spec.observability.tracing.required` (a boolean) | `spec.instrumentation.required_traces`, which names the spans | Reshaped, stricter |
 | `spec.observability.tracing.sampling_rate` | — | **No equivalent** |
 | `spec.deployment` (gates, rollback) | — | **No equivalent** |
 | — | `spec.judgment_slo` | New in v2 |
@@ -1462,9 +1464,10 @@ v2:
 → [`examples/migration/api-full-v2.yaml`](examples/migration/api-full-v2.yaml)
 
 `type: database` is carried by the entity ref kind (`resource:` rather
-than `component:`), and the schema refuses a leftover `type` key. It does
-not refuse a leftover `critical`, which is ignored: delete it.
-`critical: true` has no v2 field at all — express it
+than `component:`); v1's `external` is a `component:` too, such as
+`component:external/stripe-api` in the example. The schema refuses a
+leftover `type` key. It does not refuse a leftover `critical`, which is
+ignored: delete it. `critical: true` has no v2 field at all — express it
 as a `fallback`, which is an improvement in disguise: `critical: true`
 records how much you care, while `fail_closed` records what actually
 happens. The latter is what a blast-radius calculation needs.
@@ -1545,7 +1548,8 @@ document, there is a line for each form it fails.)
 
 **Reading a refusal.** `... should not be valid under {}` means the key is
 refused by name, whatever its value. Its `description` in `schema.json` says
-what replaces it.
+what to do instead. `validate.sh` also checks that every such key has one; to
+refuse a key of your own, see the [README](README.md#unknown-keys).
 
 **What green means.** Your manifest is well-formed: the envelope is
 right, required fields are present, ratios are in range, durations and

@@ -40,7 +40,7 @@ n114-dependency-v1-type.yaml | $.spec.dependencies[0].type | 'database' should n
 n115-dependency-criticality.yaml | $.spec.dependencies[0].criticality | 'high' should not be valid under {}
 n116-v1-observability-block.yaml | $.spec.observability | {'metrics': {'required': ['http_server_requests_total']}} should not be valid under {}
 n117-template-observability-block.yaml | $.spec.observability | {'metrics': {'required': ['http_server_requests_total']}} should not be valid under {}
-n118-template-declaring-service-name.yaml | $.spec.service | False schema does not allow 'payment-api'
+n118-template-declaring-service-name.yaml | $.spec.service.name | 'payment-api' should not be valid under {}
 n119-extending-manifest-without-service-name.yaml | $.spec.service | 'name' is a required property
 n12-calibration-one-bin.yaml | $.spec.judgment_threshold[0].measurement.bins | 1 is less than the minimum of 2
 n120-outcomes-missing-decision-value.yaml | $.spec.outcomes | 'decision_value' is a required property
@@ -53,7 +53,7 @@ n126-outcomes-unknown-failure-category.yaml | $.spec.outcomes.decision_value.fal
 n127-outcomes-unknown-attribution.yaml | $.spec.outcomes.revenue.attribution | 'partial' is not one of ['direct', 'indirect', 'supporting']
 n128-outcomes-signal-not-an-identifier.yaml | $.spec.outcomes.revenue.signal | 'sum(revenue_total)' does not match '^[A-Za-z_][A-Za-z0-9_]*$'
 n129-outcomes-negative-volume.yaml | $.spec.outcomes.volume.estimated_daily_decisions | -1 is less than the minimum of 0
-n13-judgment-slo-non-ai-gate.yaml | $.spec | False schema does not allow [{'judgment_type': 'reversal_rate', 'measurement': {'window': '7d', 'source': 'lineage'}, 'target': {'maximum_reversal_rate': 0.05}}]
+n13-judgment-slo-non-ai-gate.yaml | $.spec.judgment_slo | [{'judgment_type': 'reversal_rate', 'measurement': {'window': '7d', 'source': 'lineage'}, 'target': {'maximum_reversal_rate': 0.05}}] should not be valid under {}
 n130-outcomes-negative-peak-multiplier.yaml | $.spec.outcomes.volume.peak_multiplier | -2 is less than the minimum of 0
 n131-template-outcomes-missing-decision-value.yaml | $.spec.outcomes | 'decision_value' is a required property
 n132-outcomes-amounts-not-numbers.yaml | $.spec.outcomes.decision_value.correct | '2.4' is not of type 'number'
@@ -68,20 +68,22 @@ n134-outcomes-parts-not-mappings.yaml | $.spec.outcomes.volume | 40000 is not of
 n135-outcomes-decision-value-not-a-mapping.yaml | $.spec.outcomes.decision_value | 2.4 is not of type 'object'
 n136-outcomes-not-a-mapping.yaml | $.spec.outcomes | 2.4 is not of type 'object'
 n137-dependency-without-namespace.yaml | $.spec.dependencies[0].service | 'resource:postgresql' does not match '^[a-z][a-z0-9]*:[a-z0-9][a-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$'
+n138-empty-judgment-threshold-on-non-ai-gate.yaml | $.spec.judgment_threshold | [] should not be valid under {}
+n139-judgment-threshold-on-extension-type.yaml | $.spec.judgment_threshold | [{'type': 'stability', 'probe': {'frozen_input_set': 's3://probes/x.jsonl', 'frequency': 'daily'}, 'bounds': {'maximum_drift': 0.02}}] should not be valid under {}
 n14-missing-service-type.yaml | $.spec.service | 'type' is a required property
 n15-bad-service-type.yaml | $.spec.service.type | 'gateway' does not match '^x-[a-z][a-z0-9-]*$'
 n15-bad-service-type.yaml | $.spec.service.type | 'gateway' is not one of ['api', 'worker', 'stream', 'ai-gate', 'batch', 'database']
-n16-empty-judgment-slo-on-non-ai-gate.yaml | $.spec | False schema does not allow []
-n17-judgment-slo-on-extension-type.yaml | $.spec | False schema does not allow [{'judgment_type': 'reversal_rate', 'measurement': {'window': '7d', 'source': 'lineage'}, 'target': {'maximum_reversal_rate': 0.05}}]
+n16-empty-judgment-slo-on-non-ai-gate.yaml | $.spec.judgment_slo | [] should not be valid under {}
+n17-judgment-slo-on-extension-type.yaml | $.spec.judgment_slo | [{'judgment_type': 'reversal_rate', 'measurement': {'window': '7d', 'source': 'lineage'}, 'target': {'maximum_reversal_rate': 0.05}}] should not be valid under {}
 n18-bare-extension-prefix.yaml | $.spec.service.type | 'x-' does not match '^x-[a-z][a-z0-9-]*$'
 n18-bare-extension-prefix.yaml | $.spec.service.type | 'x-' is not one of ['api', 'worker', 'stream', 'ai-gate', 'batch', 'database']
-n19-template-declaring-type.yaml | $.spec.service | False schema does not allow 'ai-gate'
+n19-template-declaring-type.yaml | $.spec.service.type | 'ai-gate' should not be valid under {}
 n2-bad-duration.yaml | $.spec.measurement.window | '7days' does not match '^[0-9]+(ms|s|m|h|d|w)$'
 n20-segments-as-judgment-slo.yaml | $.spec.judgment_type | 'segments' is not one of ['reversal_rate', 'high_confidence_failure', 'audit_sampling', 'outcomes', 'escalation']
 n21-stability-as-judgment-slo.yaml | $.spec.judgment_type | 'stability' is not one of ['reversal_rate', 'high_confidence_failure', 'audit_sampling', 'outcomes', 'escalation']
 n22-calibration-as-judgment-slo.yaml | $.spec.judgment_type | 'calibration' is not one of ['reversal_rate', 'high_confidence_failure', 'audit_sampling', 'outcomes', 'escalation']
-n23-audit-backlog-in-audit-sampling-target.yaml | $.spec.target | False schema does not allow '24h'
-n24-threshold-on-non-ai-gate.yaml | $.spec | False schema does not allow [{'type': 'stability', 'probe': {'frozen_input_set': 's3://probes/x.jsonl', 'frequency': 'daily'}, 'bounds': {'maximum_drift': 0.02}}]
+n23-audit-backlog-in-audit-sampling-target.yaml | $.spec.target.audit_backlog_maximum_age | '24h' should not be valid under {}
+n24-threshold-on-non-ai-gate.yaml | $.spec.judgment_threshold | [{'type': 'stability', 'probe': {'frozen_input_set': 's3://probes/x.jsonl', 'frequency': 'daily'}, 'bounds': {'maximum_drift': 0.02}}] should not be valid under {}
 n25-threshold-unknown-bound.yaml | $.spec.judgment_threshold[0].bounds | Additional properties are not allowed ('maximum_variance_from_overall' was unexpected)
 n26-calibration-threshold-no-bounds.yaml | $.spec.judgment_threshold[0].bounds | 'maximum_brier_score' is a required property
 n26-calibration-threshold-no-bounds.yaml | $.spec.judgment_threshold[0].bounds | 'maximum_expected_calibration_error' is a required property

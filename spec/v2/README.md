@@ -35,7 +35,8 @@ dependency is a `component:` or a `resource:`;
 
 One cross-field rule is enforced: `judgment_slo` is rejected on any type but
 `ai-gate` — including on an `x-` type, and including an empty
-`judgment_slo: []`, since the key is what the rule forbids. It does not run
+`judgment_slo: []`, since the key is what the rule forbids. The same rule
+covers `judgment_threshold` (spec §3.1). The rule does not run
 the other way: an `ai-gate` need not declare judgment SLOs, and nothing
 infers the type from their presence. A `ServiceManifestTemplate` is
 validated by its own definition, so the rule never reaches one — a template
@@ -58,11 +59,26 @@ exceptions are chosen one at a time:
 - **Closed objects**, where an ignored key would mean a limit nobody
   enforces: each `judgment_threshold` entry and the objects inside it, and a
   `$ref` item.
-- **Keys refused by name**, where a v1 or early v2 key has a known
-  replacement: `spec.observability`, a dependency's `type` and
-  `criticality`, and the `judgment_threshold` keys carried over from
-  `judgment_slo`. A dependency's v1 `critical` is not refused yet: it is
-  ignored.
+- **Keys refused by name**, for one of three reasons:
+  - It is a v1 or early v2 key that would otherwise be ignored:
+    `spec.observability`, a dependency's `type` and `criticality`, and
+    `audit_backlog_maximum_age` in an `audit_sampling` target.
+  - It does not belong where it is: `service.name` and `service.type` in a
+    template, the judgment blocks on a service that is not an `ai-gate`, and
+    a `segments` threshold's parameters under a `metric` that does not take
+    them.
+  - A closed object would refuse it anyway, and naming it gives a clearer
+    error: the `judgment_threshold` keys carried over from `judgment_slo`,
+    and `measurement.method` on a `calibration` threshold.
+
+A dependency's v1 `critical` is not refused yet: it is ignored.
+
+To refuse a key, write `{ "not": {}, "description": "..." }` as the key's own
+value. Not `false`, which cannot carry a description, and not through a `$ref`
+or an `allOf`, which would hide the refusal from `validate.sh`. Tools print
+the description to the manifest's author, so it says what to do instead,
+without design history or issue ids. `validate.sh` checks that each refused key
+has a description and that it names no issue.
 
 Close the remaining objects when v2 leaves draft, not before.
 
@@ -72,7 +88,8 @@ Close the remaining objects when v2 leaves draft, not before.
 spec/v2/
 ├── AUTHORING.md                # how to WRITE a manifest (start here)
 ├── schema.json                 # the validator
-├── validate.sh                 # asserts examples validate + invalid fixtures fail
+├── validate.sh                 # asserts examples validate, invalid fixtures fail
+│                               #   and refused keys are described
 ├── examples/                   # valid fixtures — every file here must validate,
 │   │                           #   except the OpenSLO documents in slos/ (skipped)
 │   ├── slos/*.yaml             # OpenSLO SLOs that service-manifest-full and

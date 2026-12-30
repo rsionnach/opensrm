@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validate OpenSRM v2 example manifests against spec/v2/schema.json.
 #
-# Asserts two things:
+# Asserts three things:
 #   1. every file under examples/ VALIDATES (positive fixtures), except the
 #      OpenSLO documents a manifest $refs: a file in a slos/ directory whose
 #      first document has apiVersion openslo/... and kind SLO. Those are
@@ -9,7 +9,9 @@
 #   2. every file under tests/invalid/ is REJECTED (negative fixtures), for
 #      the reasons tests/invalid/expected-errors.txt records: the path and
 #      message of each schema error. A fixture that is still rejected, but for
-#      another reason, no longer tests its rule.
+#      another reason, no longer tests its rule;
+#   3. every key schema.json refuses by name has a description that names no
+#      issue. Tools print it to the manifest's author.
 #
 # After adding a negative fixture or changing the schema, rewrite the expected
 # errors and READ THE DIFF: a fixture's lines must include the reason its header
@@ -142,6 +144,31 @@ else
   echo "          run validate.sh --update and read the diff"
   fail=1
 fi
+
+echo "== refused keys (must have a description that names no issue) =="
+# A property set to `false` or to a bare `not` is a key refused by name,
+# wherever in the schema it is declared. One whose own value wraps the `not` in
+# a $ref or an allOf is not seen. Tools print the description to the
+# manifest's author, so there must be one, and it must not send that reader to
+# our issue tracker. `false` cannot carry one.
+refused="$(jq -r '
+  paths as $p | select(($p | length) > 1 and $p[-2] == "properties")
+  | getpath($p) as $v
+  | select($v == false or ($v | type == "object" and has("not") and (.not == {} or .not == true)))
+  | (if $v == false then "is `false`; use {\"not\": {}, \"description\": ...}"
+     elif ($v.description // "" | test("\\S") | not) then "has no description"
+     elif $v.description | test("opensrm-[a-z0-9]") then "names an issue in its description"
+     else "ok" end) as $verdict
+  | "\($verdict)\t\($p | map(tostring) | join("/"))"' schema.json)" || exit 2
+[ -n "$refused" ] || { echo "validate.sh: found no refused key in schema.json" >&2; exit 2; }
+while IFS=$'\t' read -r verdict key; do
+  if [ "$verdict" = ok ]; then
+    echo "  ok      $key"
+  else
+    echo "  FAIL    $key $verdict"
+    fail=1
+  fi
+done <<<"$refused"
 
 if [ "$fail" -eq 0 ]; then
   echo "== all v2 schema fixtures behaved as expected =="

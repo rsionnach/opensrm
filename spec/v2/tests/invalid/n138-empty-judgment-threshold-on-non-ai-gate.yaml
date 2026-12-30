@@ -1,0 +1,15 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# n16's boundary, for judgment_threshold: only an ai-gate may declare the
+# block, and an empty list counts as declaring it (CORE §3.1).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: payment-api
+spec:
+  owner:
+    group: "group:default/payments"
+  service:
+    name: payment-api
+    type: api
+  judgment_threshold: []

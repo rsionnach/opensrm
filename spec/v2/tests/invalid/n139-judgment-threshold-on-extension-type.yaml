@@ -1,0 +1,18 @@
+# NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
+#
+# n17's rule, for judgment_threshold: an x- type may not declare the block
+# either (CORE §3.1).
+apiVersion: opensrm.nthlayer.io/v2
+kind: ServiceManifest
+metadata:
+  name: fraud-gate
+spec:
+  owner:
+    group: "group:default/risk"
+  service:
+    name: fraud-gate
+    type: x-fraud-gate
+  judgment_threshold:
+    - type: stability
+      probe: { frozen_input_set: "s3://probes/x.jsonl", frequency: daily }
+      bounds: { maximum_drift: 0.02 }

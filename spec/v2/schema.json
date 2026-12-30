@@ -118,7 +118,12 @@
           },
           "then": {
             "properties": {
-              "spec": { "properties": { "judgment_slo": false, "judgment_threshold": false } }
+              "spec": {
+                "properties": {
+                  "judgment_slo": { "not": {}, "description": "Only a service whose `spec.service.type` is `ai-gate` can declare judgment SLOs, even an empty list. Remove the key, or set the type to `ai-gate` if the service makes decisions." },
+                  "judgment_threshold": { "not": {}, "description": "Only a service whose `spec.service.type` is `ai-gate` can declare judgment thresholds, even an empty list. Remove the key, or set the type to `ai-gate` if the service makes decisions." }
+                }
+              }
             }
           }
         }
@@ -158,7 +163,7 @@
             },
             "instrumentation": { "$ref": "#/definitions/Instrumentation" },
             "outcomes": { "$ref": "#/definitions/Outcomes" },
-            "observability": { "not": {}, "description": "v1's block. `instrumentation` replaces its metrics; the rest has no v2 field (AUTHORING.md §7.6). Rejected so a v1 leftover fails instead of being silently ignored." },
+            "observability": { "not": {}, "description": "v2 has no such block. Declare required metrics and traces in `spec.instrumentation`; dashboards, alerts and the trace sampling rate have no v2 field (OpenSRM v2 AUTHORING.md §7.6)." },
             "template": { "$ref": "#/definitions/TemplateExtension" }
           }
         }
@@ -186,8 +191,8 @@
       "type": "object",
       "description": "Service identity within a ServiceManifestTemplate. Nothing is required — a template supplies defaults, and the extending manifest supplies the identity. Manifests use ServiceIdentity, which requires `name` and `type`. Neither is inheritable, and a template MUST NOT declare either: a template's type could contradict the type of a manifest extending it, and a template's name would give every manifest extending it the same service name.",
       "properties": {
-        "name": false,
-        "type": false,
+        "name": { "not": {}, "description": "A template cannot name the service: each manifest that extends it sets its own `spec.service.name`." },
+        "type": { "not": {}, "description": "A template cannot set the service type: each manifest that extends it sets its own `spec.service.type`." },
         "description": { "type": "string" }
       }
     },
@@ -340,9 +345,8 @@
               "target": {
                 "type": "object",
                 "required": ["audit_completion_rate"],
-                "description": "audit_backlog_maximum_age moved to judgment_threshold (type: audit_backlog) in opensrm-l33e; `false` rejects the old placement instead of silently ignoring it, since this schema does not close objects.",
                 "properties": {
-                  "audit_backlog_maximum_age": false,
+                  "audit_backlog_maximum_age": { "not": {}, "description": "Declare it in the manifest's `spec.judgment_threshold` instead, as an entry with `type: audit_backlog` and `bounds.maximum_age`." },
                   "audit_completion_rate": { "$ref": "#/definitions/Ratio" }
                 }
               }
@@ -397,10 +401,10 @@
       "properties": {
         "type": { "enum": ["segments", "stability", "calibration", "audit_backlog", "feedback_latency"] },
         "bounds": { "type": "object" },
-        "breach_actions": { "not": {}, "description": "Thresholds do not declare breach actions (opensrm-l33e). Rejected so a breach_actions block carried over from judgment_slo fails instead of being silently ignored." },
-        "target": { "not": {}, "description": "Thresholds declare `bounds`, not `target` (opensrm-l33e). Rejected so a stale target from judgment_slo fails instead of being silently ignored." },
-        "judgment_type": { "not": {}, "description": "Thresholds use `type`, not `judgment_type` (opensrm-l33e)." },
-        "service": { "not": {}, "description": "Thresholds are inline; the enclosing manifest's service is implied (opensrm-l33e). Rejected so an entry carried over from judgment_slo, or copied from another manifest, fails instead of silently attaching here." }
+        "breach_actions": { "not": {}, "description": "A judgment threshold has no breach actions; only a judgment SLO can declare them." },
+        "target": { "not": {}, "description": "A judgment threshold sets its limits in `bounds`." },
+        "judgment_type": { "not": {}, "description": "A judgment threshold names its kind in `type`." },
+        "service": { "not": {}, "description": "A judgment threshold always applies to the manifest's own service, so it does not name one." }
       },
       "allOf": [
         {
@@ -444,17 +448,17 @@
               {
                 "if": { "properties": { "metric": { "const": "reversal_rate" } }, "required": ["metric"] },
                 "then": { "required": ["measurement"], "properties": { "measurement": { "required": ["source"] } } },
-                "else": { "properties": { "measurement": { "properties": { "source": { "not": {}, "description": "source parameterises reversal_rate only." } } } } }
+                "else": { "properties": { "measurement": { "properties": { "source": { "not": {}, "description": "It applies only when `metric` is `reversal_rate`." } } } } }
               },
               {
                 "if": { "properties": { "metric": { "const": "high_confidence_failure" } }, "required": ["metric"] },
                 "then": { "required": ["measurement"], "properties": { "measurement": { "required": ["confidence_threshold"] } } },
-                "else": { "properties": { "measurement": { "properties": { "confidence_threshold": { "not": {}, "description": "confidence_threshold parameterises high_confidence_failure only." } } } } }
+                "else": { "properties": { "measurement": { "properties": { "confidence_threshold": { "not": {}, "description": "It applies only when `metric` is `high_confidence_failure`." } } } } }
               },
               {
                 "if": { "properties": { "metric": { "const": "outcomes" } }, "required": ["metric"] },
                 "then": { "required": ["outcome_signal"] },
-                "else": { "properties": { "outcome_signal": { "not": {}, "description": "outcome_signal parameterises outcomes only." } } }
+                "else": { "properties": { "outcome_signal": { "not": {}, "description": "It applies only when `metric` is `outcomes`." } } }
               }
             ]
           }
@@ -498,7 +502,7 @@
                 "properties": {
                   "bins": { "type": "integer", "minimum": 2 },
                   "window": { "$ref": "#/definitions/Duration" },
-                  "method": { "not": {}, "description": "measurement.method was removed in opensrm-l33e: the declared bounds decide what is evaluated. Rejected so stale manifests fail loudly." }
+                  "method": { "not": {}, "description": "The limits set in `bounds` decide which calibration errors are measured, so there is no method to choose." }
                 }
               },
               "bounds": {
@@ -654,8 +658,8 @@
       "required": ["service"],
       "properties": {
         "service": { "$ref": "#/definitions/DependencyRef" },
-        "type": { "not": {}, "description": "v1's dependency type. The kind of the `service` reference replaces it (AUTHORING.md §7.5). Rejected so a v1 leftover fails instead of being silently ignored." },
-        "criticality": { "not": {}, "description": "v2 has no criticality key; `fallback` says what happens when the dependency fails (OPENSRM-CORE-v2.md §7). Rejected so it fails instead of being silently ignored." },
+        "type": { "not": {}, "description": "The `service` reference says it instead: `resource:` for a database, cache or queue, `component:` for a service, yours or a third party's (OpenSRM v2 AUTHORING.md §7.5)." },
+        "criticality": { "not": {}, "description": "Use `fallback` instead, to say what happens when the dependency fails (OPENSRM-CORE-v2.md §7.3)." },
         "contract_ref": { "type": "string" },
         "expected_availability": { "$ref": "#/definitions/Ratio" },
         "expected_latency_p99": { "$ref": "#/definitions/Duration" },
@@ -790,7 +794,7 @@
             "dependencies": { "type": "array", "items": { "$ref": "#/definitions/Dependency" } },
             "instrumentation": { "$ref": "#/definitions/Instrumentation" },
             "outcomes": { "$ref": "#/definitions/Outcomes" },
-            "observability": { "not": {}, "description": "Rejected as in ServiceManifest." }
+            "observability": { "not": {}, "description": "v2 has no such block. Declare required metrics and traces in `spec.instrumentation`; dashboards, alerts and the trace sampling rate have no v2 field (OpenSRM v2 AUTHORING.md §7.6)." }
           }
         }
       }
