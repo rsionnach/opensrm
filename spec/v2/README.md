@@ -35,7 +35,8 @@ dependency is a `component:` or a `resource:`;
 
 One cross-field rule is enforced: `judgment_slo` is rejected on any type but
 `ai-gate` — including on an `x-` type, and including an empty
-`judgment_slo: []`, since the key is what the rule forbids. It does not run
+`judgment_slo: []`, since the key is what the rule forbids. The same rule
+covers `judgment_threshold` (spec §3.1). The rule does not run
 the other way: an `ai-gate` need not declare judgment SLOs, and nothing
 infers the type from their presence. A `ServiceManifestTemplate` is
 validated by its own definition, so the rule never reaches one — a template

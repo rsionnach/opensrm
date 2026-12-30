@@ -1,7 +1,7 @@
 # NEGATIVE FIXTURE — must be REJECTED by spec/v2/schema.json.
 #
 # n16's boundary, for judgment_threshold: only an ai-gate may declare the
-# block (CORE §5.5), and an empty list still declares it.
+# block, and an empty list counts as declaring it (CORE §3.1).
 apiVersion: opensrm.nthlayer.io/v2
 kind: ServiceManifest
 metadata:
