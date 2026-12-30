@@ -35,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`spec.outcomes`** (OPENSRM-CORE-v2.md §3.2, opensrm-xktw.2). Optional:
   what a service's decisions are worth, for estimating an incident's cost.
   Negative fixtures n120-n136.
+- **A refused key says what to do instead** (opensrm-78tj). Every key
+  `spec/v2/schema.json` refuses by name now has a description written for the
+  manifest's author, including the five that were set to `false` and had none.
+  A validator's error for those five now names the key, not the object that
+  holds it. What validates is unchanged. `spec/v2/validate.sh` checks that
+  each refused key is described.
 - **Rejection reasons are checked** (opensrm-vquh). `spec/v2/validate.sh`
   compares why each negative fixture is rejected with
   `tests/invalid/expected-errors.txt`, and runs in CI.

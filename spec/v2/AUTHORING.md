@@ -1545,7 +1545,7 @@ document, there is a line for each form it fails.)
 
 **Reading a refusal.** `... should not be valid under {}` means the key is
 refused by name, whatever its value. Its `description` in `schema.json` says
-what replaces it.
+what to do instead.
 
 **What green means.** Your manifest is well-formed: the envelope is
 right, required fields are present, ratios are in range, durations and
