@@ -59,22 +59,26 @@ exceptions are chosen one at a time:
 - **Closed objects**, where an ignored key would mean a limit nobody
   enforces: each `judgment_threshold` entry and the objects inside it, and a
   `$ref` item.
-- **Keys refused by name**, for one of three reasons. A v1 or early v2 key
-  would otherwise be ignored: `spec.observability`, a dependency's `type` and
-  `criticality`, and `audit_backlog_maximum_age` in an `audit_sampling`
-  target. A key does not belong where it is: `service.name` and
-  `service.type` in a template, the judgment blocks on a service that is not
-  an `ai-gate`, and a `segments` threshold's parameters under a `metric` that
-  does not take them. Or a closed object would refuse it anyway, and naming
-  it gives a clearer error: the `judgment_threshold` keys carried over from
-  `judgment_slo`, and `measurement.method` on a `calibration` threshold. A
-  dependency's v1 `critical` is not refused yet: it is ignored.
+- **Keys refused by name**, for one of three reasons:
+  - It is a v1 or early v2 key that would otherwise be ignored:
+    `spec.observability`, a dependency's `type` and `criticality`, and
+    `audit_backlog_maximum_age` in an `audit_sampling` target.
+  - It does not belong where it is: `service.name` and `service.type` in a
+    template, the judgment blocks on a service that is not an `ai-gate`, and
+    a `segments` threshold's parameters under a `metric` that does not take
+    them.
+  - A closed object would refuse it anyway, and naming it gives a clearer
+    error: the `judgment_threshold` keys carried over from `judgment_slo`,
+    and `measurement.method` on a `calibration` threshold.
 
-To refuse a key, write `{ "not": {}, "description": "..." }` on the key itself,
-never `false` and not through a `$ref`, which `validate.sh` would not see.
-Tools print the description to the manifest's author, so it says what to do
-instead, without design history or issue ids. `validate.sh` checks that each
-refused key has one and that it names no issue.
+A dependency's v1 `critical` is not refused yet: it is ignored.
+
+To refuse a key, write `{ "not": {}, "description": "..." }` as the key's own
+value. Not `false`, which cannot carry a description, and not through a `$ref`
+or an `allOf`, which would hide the refusal from `validate.sh`. Tools print
+the description to the manifest's author, so it says what to do instead,
+without design history or issue ids. `validate.sh` checks that each refused key
+has a description and that it names no issue.
 
 Close the remaining objects when v2 leaves draft, not before.
 

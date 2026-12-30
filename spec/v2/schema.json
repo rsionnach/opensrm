@@ -120,8 +120,8 @@
             "properties": {
               "spec": {
                 "properties": {
-                  "judgment_slo": { "not": {}, "description": "Only a service whose `spec.service.type` is `ai-gate` can declare judgment SLOs, even an empty list." },
-                  "judgment_threshold": { "not": {}, "description": "Only a service whose `spec.service.type` is `ai-gate` can declare judgment thresholds, even an empty list." }
+                  "judgment_slo": { "not": {}, "description": "Only a service whose `spec.service.type` is `ai-gate` can declare judgment SLOs, even an empty list. Remove the key, or set the type to `ai-gate` if the service makes decisions." },
+                  "judgment_threshold": { "not": {}, "description": "Only a service whose `spec.service.type` is `ai-gate` can declare judgment thresholds, even an empty list. Remove the key, or set the type to `ai-gate` if the service makes decisions." }
                 }
               }
             }
@@ -163,7 +163,7 @@
             },
             "instrumentation": { "$ref": "#/definitions/Instrumentation" },
             "outcomes": { "$ref": "#/definitions/Outcomes" },
-            "observability": { "not": {}, "description": "v2 has no such block. Declare the metrics in `spec.instrumentation.required_metrics`; the rest has no v2 field (OpenSRM v2 AUTHORING.md §7.6)." },
+            "observability": { "not": {}, "description": "v2 has no such block. Declare required metrics and traces in `spec.instrumentation`; dashboards, alerts and the trace sampling rate have no v2 field (OpenSRM v2 AUTHORING.md §7.6)." },
             "template": { "$ref": "#/definitions/TemplateExtension" }
           }
         }
@@ -794,7 +794,7 @@
             "dependencies": { "type": "array", "items": { "$ref": "#/definitions/Dependency" } },
             "instrumentation": { "$ref": "#/definitions/Instrumentation" },
             "outcomes": { "$ref": "#/definitions/Outcomes" },
-            "observability": { "not": {}, "description": "v2 has no such block. Declare the metrics in `spec.instrumentation.required_metrics`; the rest has no v2 field (OpenSRM v2 AUTHORING.md §7.6)." }
+            "observability": { "not": {}, "description": "v2 has no such block. Declare required metrics and traces in `spec.instrumentation`; dashboards, alerts and the trace sampling rate have no v2 field (OpenSRM v2 AUTHORING.md §7.6)." }
           }
         }
       }

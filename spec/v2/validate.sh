@@ -10,8 +10,8 @@
 #      the reasons tests/invalid/expected-errors.txt records: the path and
 #      message of each schema error. A fixture that is still rejected, but for
 #      another reason, no longer tests its rule;
-#   3. every key schema.json refuses by name has a description, which tools
-#      print to the manifest's author.
+#   3. every key schema.json refuses by name has a description that names no
+#      issue. Tools print it to the manifest's author.
 #
 # After adding a negative fixture or changing the schema, rewrite the expected
 # errors and READ THE DIFF: a fixture's lines must include the reason its header
@@ -145,11 +145,12 @@ else
   fail=1
 fi
 
-echo "== refused keys (must say what to do instead) =="
-# A property set to `false` or to a bare `not` is a key refused by name (one
-# refused through a $ref or an allOf is not seen here). Tools print its
-# description to the manifest's author, so it must have one, and must not send
-# that reader to our issue tracker. `false` cannot carry a description.
+echo "== refused keys (must have a description that names no issue) =="
+# A property set to `false` or to a bare `not` is a key refused by name,
+# wherever in the schema it is declared. One whose own value wraps the `not` in
+# a $ref or an allOf is not seen. Tools print the description to the
+# manifest's author, so there must be one, and it must not send that reader to
+# our issue tracker. `false` cannot carry one.
 refused="$(jq -r '
   paths as $p | select(($p | length) > 1 and $p[-2] == "properties")
   | getpath($p) as $v
