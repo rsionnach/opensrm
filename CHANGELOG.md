@@ -44,7 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An empty `judgment_threshold` counts as declaring it**
   (OPENSRM-CORE-v2.md §3.1, opensrm-78tj), so it is rejected on any type but
   `ai-gate`, as an empty `judgment_slo` is. The schema already did this; the
-  spec now says so. Negative fixture n138.
+  spec now says so. Negative fixtures n138-n139.
 - **Rejection reasons are checked** (opensrm-vquh). `spec/v2/validate.sh`
   compares why each negative fixture is rejected with
   `tests/invalid/expected-errors.txt`, and runs in CI.
