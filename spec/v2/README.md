@@ -58,14 +58,15 @@ exceptions are chosen one at a time:
 - **Closed objects**, where an ignored key would mean a limit nobody
   enforces: each `judgment_threshold` entry and the objects inside it, and a
   `$ref` item.
-- **Keys refused by name**. Some are v1 or early v2 keys, which would
-  otherwise be ignored: `spec.observability`, a dependency's `type` and
-  `criticality`, the `judgment_threshold` keys carried over from
-  `judgment_slo`, `measurement.method` on a `calibration` threshold, and
-  `audit_backlog_maximum_age` in an `audit_sampling` target. The others do
-  not belong where they are: `service.name` and `service.type` in a template,
-  the judgment blocks on a service that is not an `ai-gate`, and a `segments`
-  threshold's parameters under a `metric` that does not take them. A
+- **Keys refused by name**, for one of three reasons. A v1 or early v2 key
+  would otherwise be ignored: `spec.observability`, a dependency's `type` and
+  `criticality`, and `audit_backlog_maximum_age` in an `audit_sampling`
+  target. A key does not belong where it is: `service.name` and
+  `service.type` in a template, the judgment blocks on a service that is not
+  an `ai-gate`, and a `segments` threshold's parameters under a `metric` that
+  does not take them. Or a closed object would refuse it anyway, and naming
+  it gives a clearer error: the `judgment_threshold` keys carried over from
+  `judgment_slo`, and `measurement.method` on a `calibration` threshold. A
   dependency's v1 `critical` is not refused yet: it is ignored.
 
 To refuse a key, write `{ "not": {}, "description": "..." }`, never `false`.
