@@ -658,7 +658,7 @@
       "required": ["service"],
       "properties": {
         "service": { "$ref": "#/definitions/DependencyRef" },
-        "type": { "not": {}, "description": "The `service` reference says it instead: `resource:` for a database, cache or queue, `component:` for a service (OpenSRM v2 AUTHORING.md §7.5)." },
+        "type": { "not": {}, "description": "The `service` reference says it instead: `resource:` for a database, cache or queue, `component:` for a service, yours or a third party's (OpenSRM v2 AUTHORING.md §7.5)." },
         "criticality": { "not": {}, "description": "Use `fallback` instead, to say what happens when the dependency fails (OPENSRM-CORE-v2.md §7.3)." },
         "contract_ref": { "type": "string" },
         "expected_availability": { "$ref": "#/definitions/Ratio" },

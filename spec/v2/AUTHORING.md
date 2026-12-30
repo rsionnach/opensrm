@@ -1462,9 +1462,10 @@ v2:
 → [`examples/migration/api-full-v2.yaml`](examples/migration/api-full-v2.yaml)
 
 `type: database` is carried by the entity ref kind (`resource:` rather
-than `component:`), and the schema refuses a leftover `type` key. It does
-not refuse a leftover `critical`, which is ignored: delete it.
-`critical: true` has no v2 field at all — express it
+than `component:`); v1's `external` is a `component:` too, such as
+`component:external/stripe-api` in the example. The schema refuses a
+leftover `type` key. It does not refuse a leftover `critical`, which is
+ignored: delete it. `critical: true` has no v2 field at all — express it
 as a `fallback`, which is an improvement in disguise: `critical: true`
 records how much you care, while `fail_closed` records what actually
 happens. The latter is what a blast-radius calculation needs.

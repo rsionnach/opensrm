@@ -146,7 +146,8 @@ else
 fi
 
 echo "== refused keys (must say what to do instead) =="
-# A property that no value satisfies is a key refused by name. Tools print its
+# A property set to `false` or to a bare `not` is a key refused by name (one
+# refused through a $ref or an allOf is not seen here). Tools print its
 # description to the manifest's author, so it must have one, and must not send
 # that reader to our issue tracker. `false` cannot carry a description.
 refused="$(jq -r '
@@ -154,7 +155,7 @@ refused="$(jq -r '
   | getpath($p) as $v
   | select($v == false or ($v | type == "object" and has("not") and (.not == {} or .not == true)))
   | (if $v == false then "is `false`; use {\"not\": {}, \"description\": ...}"
-     elif ($v.description // "") == "" then "has no description"
+     elif ($v.description // "" | test("\\S") | not) then "has no description"
      elif $v.description | test("opensrm-[a-z0-9]") then "names an issue in its description"
      else "ok" end) as $verdict
   | "\($verdict)\t\($p | map(tostring) | join("/"))"' schema.json)" || exit 2

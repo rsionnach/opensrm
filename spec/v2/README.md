@@ -69,7 +69,8 @@ exceptions are chosen one at a time:
   `judgment_slo`, and `measurement.method` on a `calibration` threshold. A
   dependency's v1 `critical` is not refused yet: it is ignored.
 
-To refuse a key, write `{ "not": {}, "description": "..." }`, never `false`.
+To refuse a key, write `{ "not": {}, "description": "..." }` on the key itself,
+never `false` and not through a `$ref`, which `validate.sh` would not see.
 Tools print the description to the manifest's author, so it says what to do
 instead, without design history or issue ids. `validate.sh` checks that each
 refused key has one and that it names no issue.
